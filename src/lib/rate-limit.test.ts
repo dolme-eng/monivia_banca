@@ -89,12 +89,53 @@ describe('Rate Limiting', () => {
     await checkRateLimit('key-8', 5, 60000);
     expect(mockQueryRawUnsafe.mock.calls[0][0]).toMatch(/FOR UPDATE/);
   });
+
+  it('marks a store outage distinctly from a real rate limit', async () => {
+    mockTransaction.mockRejectedValueOnce(new Error('DB connection failed'));
+
+    const result = await checkRateLimit('key-outage', 5, 60000);
+    expect(result.allowed).toBe(false);
+    expect(result.reason).toBe('STORE_UNAVAILABLE');
+  });
+
+  it('can inspect a bucket without consuming a login attempt', async () => {
+    mockQueryRawUnsafe.mockResolvedValue([{ count: 2, resetAt: new Date(Date.now() + 60000) }]);
+
+    const result = await checkRateLimit('key-inspect', 5, 60000, { consume: false });
+    expect(result.allowed).toBe(true);
+    expect(result.remaining).toBe(3);
+    expect(mockExecuteRawUnsafe).not.toHaveBeenCalled();
+  });
+
+  it('inspection blocks at the threshold without incrementing the counter', async () => {
+    mockQueryRawUnsafe.mockResolvedValue([{ count: 5, resetAt: new Date(Date.now() + 60000) }]);
+
+    const result = await checkRateLimit('key-inspect-full', 5, 60000, { consume: false });
+    expect(result.allowed).toBe(false);
+    expect(result.reason).toBe('RATE_LIMITED');
+    expect(mockExecuteRawUnsafe).not.toHaveBeenCalled();
+  });
 });
 
 describe('rateLimitedResponse', () => {
   it('returns 429 with Retry-After header', () => {
     const res = rateLimitedResponse({ allowed: false, remaining: 0, resetAt: Date.now() + 30000 });
     expect(res.status).toBe(429);
+    expect(res.headers.get('Retry-After')).toBeTruthy();
+  });
+
+  it('returns 503 instead of a misleading 429 when the store is unavailable', async () => {
+    const res = rateLimitedResponse({
+      allowed: false,
+      remaining: 0,
+      resetAt: Date.now() + 30000,
+      reason: 'STORE_UNAVAILABLE',
+    }, 'Troppi tentativi. Riprova tra 15 minuti.');
+    const body = await res.json();
+
+    expect(res.status).toBe(503);
+    expect(body.code).toBe('SERVICE_UNAVAILABLE');
+    expect(body.error).not.toContain('Troppi tentativi');
     expect(res.headers.get('Retry-After')).toBeTruthy();
   });
 });
