@@ -133,4 +133,15 @@ describe('POST /api/auth/login', () => {
     expect(response.status).toBe(403);
     expect(h.clearRateLimit).toHaveBeenCalledTimes(1);
   });
+
+  it('does not report a durable session when refresh-token creation failed', async () => {
+    h.createRefresh.mockRejectedValue(new Error('database unavailable'));
+
+    const response = await POST(request());
+    const body = await response.json();
+
+    expect(response.status).toBe(503);
+    expect(body.success).toBe(false);
+    expect(response.cookies.get('authjs.session-token')).toBeUndefined();
+  });
 });
