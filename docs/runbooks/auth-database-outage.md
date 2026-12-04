@@ -50,7 +50,27 @@ Une seule connexion réelle par rôle peut ensuite être faite. Ne pas utiliser 
 
 ## Prévention
 
-- Ajouter `/api/health` à la supervision externe avec une alerte si le statut n'est pas 200.
+### Activité planifiée Vercel
+
+`vercel.json` déclare deux appels quotidiens à `/api/health`, à 06:00 et 18:00 UTC. Chaque appel exécute un vrai `SELECT 1` : une page statique ne compterait pas comme activité de la base.
+
+Cette cadence est compatible avec le plan Hobby : chaque tâche ne s'exécute qu'une fois par jour, dans l'heure planifiée. Elle réduit le risque de pause mais Supabase ne garantit pas un seuil précis d'activité. Le plan payant Supabase reste la seule suppression définitive de la mise en pause automatique.
+
+### Alerte externe à configurer
+
+Créer un monitor HTTPS (UptimeRobot, Better Stack ou équivalent) avec :
+
+- URL : `https://banca.monivia.it/api/health` ;
+- intervalle recommandé : 5 minutes ;
+- succès attendu : HTTP 200 et corps `{"status":"ok"}` ;
+- alerte email après 2 échecs consécutifs pour éviter les faux positifs ;
+- aucune authentification et aucun secret dans l'URL.
+
+Ces lectures servent aussi d'activité réelle supplémentaire. Ne pas utiliser un cron sur un PC local qui peut être éteint.
+
+### Exploitation
+
 - Surveiller dans Vercel les messages `[RATE-LIMIT] store unavailable` et `[HEALTH] database unavailable`.
+- Vérifier l'historique des deux cron après leur première heure d'exécution : leur présence dans `vercel.json` ne prouve pas qu'ils ont déjà tourné.
 - Tout 503 du limiteur doit être traité comme un incident d'infrastructure, pas comme une faute de l'utilisateur.
 - Les mots de passe et secrets ne doivent jamais apparaître dans les logs ou ce runbook.
