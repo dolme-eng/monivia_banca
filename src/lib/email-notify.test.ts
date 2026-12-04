@@ -16,6 +16,8 @@ process.env.ADMIN_EMAIL = 'admin@monivia.it';
 const {
   sendAdminPrelievoNotification,
   sendClientTransactionUpdate,
+  sendClientWelcomeEmail,
+  sendTestEmail,
   refreshEmailConfig,
   isEmailConfigured,
 } = await import('./email-notify');
@@ -213,5 +215,39 @@ describe('sendClientTransactionUpdate', () => {
     });
 
     expect(mockSendMail).not.toHaveBeenCalled();
+  });
+});
+
+describe('registration email delivery', () => {
+  beforeEach(() => {
+    mockSendMail.mockClear();
+  });
+
+  it('reports when no provider can deliver the welcome email', async () => {
+    withoutSmtp();
+
+    const delivered = await sendClientWelcomeEmail({
+      clientEmail: 'client@example.it',
+      clientNome: 'Mario',
+      clientCognome: 'Rossi',
+      iban: 'IT60X0542811101000000123456',
+      cardLast4: '3456',
+      inviteUrl: 'https://banca.monivia.it/invite/token',
+    });
+
+    expect(delivered).toBe(false);
+    expect(mockSendMail).not.toHaveBeenCalled();
+  });
+
+  it('does not reuse an earlier successful send as proof of a later success', async () => {
+    withSmtp();
+    mockSendMail.mockResolvedValueOnce({ messageId: 'first-success' });
+    const first = await sendTestEmail('admin@monivia.it');
+    expect(first.ok).toBe(true);
+
+    mockSendMail.mockRejectedValueOnce(new Error('535 authentication failed'));
+    const second = await sendTestEmail('admin@monivia.it');
+    expect(second.ok).toBe(false);
+    expect(second.error).toContain('535');
   });
 });
