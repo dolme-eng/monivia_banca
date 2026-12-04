@@ -34,7 +34,9 @@ export function refreshEmailConfig() {
   smtpPort = port;
   smtpSecure = port === 465;
 
-  transporter = !resend && user && pass
+  // SMTP remains a real fallback even when Resend is configured. Previously
+  // `!resend` made the fallback unreachable precisely when Resend failed.
+  transporter = user && pass
     ? nodemailer.createTransport({
         host,
         port,
@@ -106,11 +108,12 @@ async function sendEmail(options: {
   subject: string;
   html: string;
   replyTo?: string;
-}) {
-  // Try Resend first
+}): Promise<boolean> {
+  // Try Resend first. The SDK reports many delivery failures in `error` rather
+  // than throwing, so a resolved promise alone is not proof of acceptance.
   if (resend) {
     try {
-      await resend.emails.send({
+      const result = await resend.emails.send({
         from: FROM_EMAIL,
         to: options.to,
         subject: options.subject,
@@ -118,14 +121,16 @@ async function sendEmail(options: {
         replyTo: options.replyTo,
         headers: { 'X-Entity-View-ID': 'no-track' },
       });
+      if (result.error) throw new Error(result.error.message);
       emailStats.sent += 1;
-      return;
+      emailStats.lastError = null;
+      return true;
     } catch (err) {
+      emailStats.lastError = `resend: ${err instanceof Error ? err.message : String(err)}`;
       console.error('[EMAIL-RESEND] Failed, trying SMTP fallback:', err);
     }
   }
 
-  // Fallback to SMTP
   if (transporter) {
     try {
       await transporter.sendMail({
@@ -136,28 +141,23 @@ async function sendEmail(options: {
         replyTo: options.replyTo,
       });
       emailStats.sent += 1;
-      return;
+      emailStats.lastError = null;
+      return true;
     } catch (err) {
-      const reason = err instanceof Error ? err.message : String(err);
-      emailStats.failed += 1;
-      emailStats.lastError = `smtp: ${reason}`;
+      emailStats.lastError = `smtp: ${err instanceof Error ? err.message : String(err)}`;
       console.error('[EMAIL-SMTP] Failed:', err);
-      // Do NOT fall through: a provider was configured and attempted, so this
-      // is a delivery failure, not a missing configuration. The real reason
-      // above is what the operator needs.
-      return;
     }
   }
 
-  // Genuinely no provider configured: the email is NEVER delivered. Callers
-  // intentionally keep returning success (anti-enumeration), so this must be
-  // loud — it is the only signal that reset/invite mails are silently bouncing.
   emailStats.failed += 1;
-  emailStats.lastError = 'no-provider: set RESEND_API_KEY or SMTP_USER + SMTP_PASS';
-  console.error(
-    '[EMAIL-NOT-SENT] No provider configured (set RESEND_API_KEY or SMTP_*). ' +
-    'Password reset, invite and approval emails are NOT being delivered.'
-  );
+  if (!resend && !transporter) {
+    emailStats.lastError = 'no-provider: set RESEND_API_KEY or SMTP_USER + SMTP_PASS';
+    console.error(
+      '[EMAIL-NOT-SENT] No provider configured (set RESEND_API_KEY or SMTP_*). ' +
+      'Password reset, invite and approval emails are NOT being delivered.'
+    );
+  }
+  return false;
 }
 
 export function isEmailConfigured(): boolean {
@@ -174,13 +174,16 @@ export async function sendTestEmail(to: string): Promise<{ ok: boolean; error?: 
     return { ok: false, error: 'Nessun provider configurato (RESEND_API_KEY o SMTP_USER+SMTP_PASS mancanti)' };
   }
   try {
-    await sendEmail({
+    // Use THIS send's outcome, not a process-wide success counter: after one
+    // successful test the old check reported every later failure as successful.
+    const delivered = await sendEmail({
       to,
       subject: 'Monivia — test di configurazione email',
       html: '<div style="font-family:Arial,sans-serif"><h2>Monivia</h2><p>Email di test: la configurazione SMTP funziona.</p></div>',
     });
-    if (emailStats.sent > 0) return { ok: true };
-    return { ok: false, error: emailStats.lastError || 'invio non riuscito' };
+    return delivered
+      ? { ok: true }
+      : { ok: false, error: emailStats.lastError || 'invio non riuscito' };
   } catch (err) {
     return { ok: false, error: err instanceof Error ? err.message : String(err) };
   }
@@ -262,7 +265,7 @@ export async function sendAdminPrelievoNotification(data: {
     </div>
   `;
 
-  await sendEmail({
+  return sendEmail({
     to: ADMIN_EMAIL,
     subject: `Prelievo in attesa — ${data.clientNome} ${data.clientCognome}`,
     html,
@@ -341,7 +344,7 @@ export async function sendClientTransactionUpdate(data: {
     </div>
   `;
 
-  await sendEmail({
+  return sendEmail({
     to: data.clientEmail,
     subject: `Monivia Banca — Transazione ${statusText}`,
     html,
@@ -418,7 +421,7 @@ export async function sendAdminInviteNotification(data: {
     </div>
   `;
 
-  await sendEmail({
+  return sendEmail({
     to: ADMIN_EMAIL,
     subject: `Nuovo cliente — ${data.clientNome} ${data.clientCognome} — Credenziali`,
     html,
@@ -471,7 +474,7 @@ export async function sendPasswordResetEmail(data: {
     </div>
   `;
 
-  await sendEmail({
+  return sendEmail({
     to: data.userEmail,
     subject: 'Monivia Banca — Reimposta la tua password',
     html,
@@ -537,15 +540,15 @@ export async function sendClientWelcomeEmail(data: {
 
           ${data.inviteUrl ? `
           <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px 20px; margin-bottom: 24px;">
-            <p style="margin: 0 0 8px; font-size: 12px; font-weight: 700; color: #64748b;">Per prima accedi, imposta la tua password:</p>
+            <p style="margin: 0 0 8px; font-size: 12px; font-weight: 700; color: #64748b;">Apri il tuo invito per vedere i dati di accesso:</p>
             <a href="${escapeHtml(data.inviteUrl)}" style="display: block; width: 100%; padding: 14px 0; background: #00d4ff; color: #0a1628; font-size: 14px; font-weight: 900; text-align: center; text-decoration: none; border-radius: 12px;">
-              Imposta la tua password
+              Apri il tuo invito
             </a>
           </div>
           ` : ''}
 
           <p style="margin: 0; font-size: 13px; color: #64748b; line-height: 1.6;">
-            Una volta impostata la password, potrai accedere alla tua area personale per gestire il tuo conto, le carte e i trasferimenti.
+            Dopo aver aperto l'invito, accedi con l'email e la password comunicate dall'amministratore per gestire il tuo conto, le carte e i trasferimenti.
           </p>
         </div>
 
@@ -558,7 +561,7 @@ export async function sendClientWelcomeEmail(data: {
     </div>
   `;
 
-  await sendEmail({
+  return sendEmail({
     to: data.clientEmail,
     subject: 'Benvenuto su Monivia Banca — Le tue credenziali',
     html,

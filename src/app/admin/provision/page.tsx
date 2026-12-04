@@ -48,6 +48,7 @@ export default function ProvisionPage() {
   const [submittedData, setSubmittedData] = useState<{ email: string; nome: string; cognome: string } | null>(null);
   const [emailSending, setEmailSending] = useState(false);
   const [emailSent, setEmailSent] = useState(false);
+  const [emailError, setEmailError] = useState<string | null>(null);
 
   const passwordChecks = useMemo(() => {
     const p = formData.password;
@@ -155,6 +156,7 @@ export default function ProvisionPage() {
     if (!createResult || !submittedData) return;
     setEmailSending(true);
     setEmailSent(false);
+    setEmailError(null);
     try {
       const res = await csrfFetch('/api/admin/send-credentials', {
         method: 'POST',
@@ -171,9 +173,11 @@ export default function ProvisionPage() {
       const data = await res.json();
       if (data.success) {
         setEmailSent(true);
+      } else {
+        setEmailError(data.error || "Impossibile inviare l'email. Riprova.");
       }
     } catch {
-      // Silent fail — user can retry
+      setEmailError("Errore di connessione durante l'invio. Riprova.");
     } finally {
       setEmailSending(false);
     }
@@ -574,12 +578,17 @@ export default function ProvisionPage() {
                     Copia tutto
                   </button>
                   <button
-                    onClick={() => { setCreateResult(null); setEmailSent(false); }}
+                    onClick={() => { setCreateResult(null); setEmailSent(false); setEmailError(null); }}
                     className="px-6 py-3 text-sm font-black rounded-xl border border-slate-200 hover:bg-slate-50 transition-colors"
                   >
                     Nuovo
                   </button>
                 </div>
+                {emailError && (
+                  <p className="mt-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700" role="alert">
+                    {emailError}
+                  </p>
+                )}
               </div>
             )}
           </form>

@@ -9,7 +9,7 @@ import { checkRateLimit, getClientIp, rateLimitedResponse } from '@/lib/rate-lim
 
 const sendCredentialsSchema = z.object({
   userId: z.string().uuid().optional(),
-  email: z.string().email().max(254),
+  email: z.string().email().max(254).trim().toLowerCase(),
   nome: z.string().min(1).max(100).trim(),
   cognome: z.string().min(1).max(100).trim(),
   iban: z.string().max(34).optional(),
@@ -71,7 +71,7 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    await sendClientWelcomeEmail({
+    const delivered = await sendClientWelcomeEmail({
       clientEmail: email,
       clientNome: nome,
       clientCognome: cognome,
@@ -79,6 +79,12 @@ export async function POST(req: NextRequest) {
       cardLast4: cardLast4 || '',
       inviteUrl: safeInviteUrl,
     });
+    if (!delivered) {
+      return NextResponse.json({
+        success: false,
+        error: "Impossibile inviare l'email. Verifica la configurazione del provider e riprova.",
+      }, { status: 502 });
+    }
 
     return NextResponse.json({ success: true, message: 'Email inviata con successo' });
   } catch (error) {

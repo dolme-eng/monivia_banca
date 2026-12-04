@@ -353,6 +353,9 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({
       success: true,
+      // Required by /api/admin/send-credentials. Omitting it made the UI send
+      // userId: "" and Zod rejected every welcome email as invalid.
+      userId: result.userId,
       account: result.account,
       card: result.card,
       isNew: result.isNew,
