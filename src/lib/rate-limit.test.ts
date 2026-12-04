@@ -13,10 +13,18 @@ const mockTransaction = vi.fn(async (fn: any) => fn(mockTx));
 vi.mock('./prisma', () => ({
   prisma: {
     $transaction: (...args: unknown[]) => (mockTransaction as any)(...args),
+    $executeRawUnsafe: (...args: unknown[]) => (mockExecuteRawUnsafe as any)(...args),
   },
 }));
 
-const { checkRateLimit, getClientIp, rateLimitedResponse } = await import('./rate-limit');
+const {
+  checkRateLimit,
+  clearRateLimit,
+  clearLoginRateLimits,
+  getLoginRateLimitKey,
+  getClientIp,
+  rateLimitedResponse,
+} = await import('./rate-limit');
 
 describe('Rate Limiting', () => {
   beforeEach(() => {
@@ -114,6 +122,45 @@ describe('Rate Limiting', () => {
     expect(result.allowed).toBe(false);
     expect(result.reason).toBe('RATE_LIMITED');
     expect(mockExecuteRawUnsafe).not.toHaveBeenCalled();
+  });
+});
+
+describe('login limit resets', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('clears the current IP bucket after valid credentials', async () => {
+    mockExecuteRawUnsafe.mockResolvedValue(1);
+    await expect(clearRateLimit('login:hash:ip')).resolves.toBe(true);
+    expect(mockExecuteRawUnsafe.mock.calls[0][0]).toContain('WHERE key = $1');
+    expect(mockExecuteRawUnsafe.mock.calls[0][1]).toBe('login:hash:ip');
+  });
+
+  it('reports a reset failure without turning it into a login failure', async () => {
+    mockExecuteRawUnsafe.mockRejectedValue(new Error('database unavailable'));
+    await expect(clearRateLimit('login:hash:ip')).resolves.toBe(false);
+  });
+
+  it('normalizes and hashes the email instead of storing it in the key', () => {
+    const lower = getLoginRateLimitKey('client@example.it', 'ip');
+    const mixed = getLoginRateLimitKey(' Client@Example.IT ', 'ip');
+    expect(mixed).toBe(lower);
+    expect(lower).not.toContain('client@example.it');
+    expect(lower).toMatch(/^login:[a-f0-9]{64}:ip$/);
+  });
+
+  it('clears every IP bucket for an account after password recovery', async () => {
+    mockExecuteRawUnsafe.mockResolvedValue(3);
+    await expect(clearLoginRateLimits('Client@Example.IT')).resolves.toBe(true);
+    const prefix = mockExecuteRawUnsafe.mock.calls[0][1];
+    expect(prefix).toMatch(/^login:[a-f0-9]{64}:%$/);
+    expect(prefix).not.toContain('Client@Example.IT');
+  });
+
+  it('reports an account-wide reset failure', async () => {
+    mockExecuteRawUnsafe.mockRejectedValue(new Error('database unavailable'));
+    await expect(clearLoginRateLimits('client@example.it')).resolves.toBe(false);
   });
 });
 

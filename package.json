@@ -21,20 +21,20 @@
     "test:e2e:headed": "playwright test --headed"
   },
   "dependencies": {
-    "@prisma/adapter-pg": "^7.8.0",
-    "@prisma/client": "^7.8.0",
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
     "@tailwindcss/postcss": "^4.3.1",
     "bcryptjs": "^3.0.3",
     "dotenv": "^17.4.2",
     "jose": "^6.0.11",
     "lucide-react": "^1.21.0",
-    "next": "16.2.6",
-    "nodemailer": "^7.0.13",
+    "next": "^16.5.0",
+    "nodemailer": "^10.6.3",
     "pg": "^8.13.0",
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "resend": "^6.16.0",
-    "zod": "^4.4.3"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.13.0",
@@ -43,21 +43,22 @@
     "@testing-library/react": "^16.3.2",
     "@types/bcryptjs": "^2.4.6",
     "@types/node": "^20",
-    "@types/nodemailer": "^8.0.1",
+    "@types/nodemailer": "^8.0.2",
     "@types/pg": "^8.20.0",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@vitest/coverage-v8": "^4.1.9",
     "eslint": "^9",
-    "eslint-config-next": "16.2.6",
+    "eslint-config-next": "^16.5.0",
     "jsdom": "^29.1.1",
-    "prisma": "^7.8.0",
+    "prisma": "^7.10.1",
     "tailwindcss": "^4",
     "typescript": "^5",
     "vitest": "^4.1.9"
   },
   "allowScripts": {
-    "@prisma/engines@7.8.0": true,
-    "prisma@7.8.0": true,
+    "@prisma/engines@7.10.1": true,
+    "prisma@7.10.1": true,
     "sharp@0.34.5": true,
     "unrs-resolver@1.12.2": true
   }

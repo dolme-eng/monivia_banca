@@ -44,5 +44,8 @@ next-env.d.ts
 Thumbs.db
 tsconfig.tsbuildinfo
 
+# Couverture de tests
+coverage/
+
 # Rapports d'audit generes (reproductibles via scripts/audit/)
 audit/

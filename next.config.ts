@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import path from "node:path";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
@@ -12,7 +13,7 @@ const nextConfig: NextConfig = {
     ],
   },
   turbopack: {
-    root: ".",
+    root: path.resolve(__dirname),
   },
   async headers() {
     return [

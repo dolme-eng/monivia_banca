@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Lock, Eye, EyeOff, Loader2, CheckCircle2, AlertCircle, ArrowLeft } from 'lucide-react';
@@ -16,12 +16,6 @@ export default function ResetPasswordPage() {
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState('');
-  const [tokenValid, setTokenValid] = useState<boolean | null>(null);
-
-  useEffect(() => {
-    // Token is validated on submit, not on load (to prevent token scanning)
-    setTokenValid(!!token);
-  }, [token]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -51,8 +45,6 @@ export default function ResetPasswordPage() {
       setLoading(false);
     }
   };
-
-  if (tokenValid === null) return null;
 
   return (
     <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">

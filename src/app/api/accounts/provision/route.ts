@@ -278,7 +278,7 @@ export async function POST(req: NextRequest) {
       } catch {
         console.error('PAN encryption skipped: CARD_PAN_SECRET not configured');
       }
-      const card = await tx.card.create({
+      await tx.card.create({
         data: {
           accountId: account.id,
           numberHash,

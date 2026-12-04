@@ -134,6 +134,57 @@ describe('POST /api/auth/login', () => {
     expect(h.clearRateLimit).toHaveBeenCalledTimes(1);
   });
 
+  it('records unknown-account failures without revealing account existence', async () => {
+    h.findUser.mockResolvedValue(null);
+    h.compare.mockResolvedValue(false);
+
+    const response = await POST(request('unknown@example.it'));
+
+    expect(response.status).toBe(401);
+    expect((await response.json()).error).toBe('Credenziali non valide');
+    expect(h.checkRateLimit).toHaveBeenCalledTimes(2);
+  });
+
+  it('sets the account lock on the fifth wrong password', async () => {
+    h.findUser.mockResolvedValue({ ...activeUser, failedAttempts: 4 });
+    h.compare.mockResolvedValue(false);
+
+    const response = await POST(request());
+
+    expect(response.status).toBe(429);
+    const updateData = h.updateMany.mock.calls[0][0].data;
+    expect(updateData.lockedUntil).toBeInstanceOf(Date);
+  });
+
+  it('does not clear the throttle while the account lock is still active', async () => {
+    h.findUser.mockResolvedValue({
+      ...activeUser,
+      failedAttempts: 5,
+      lockedUntil: new Date(Date.now() + 60000),
+    });
+
+    const response = await POST(request());
+
+    expect(response.status).toBe(429);
+    expect(h.clearRateLimit).not.toHaveBeenCalled();
+  });
+
+  it('clears an expired account lock after valid credentials', async () => {
+    h.findUser.mockResolvedValue({
+      ...activeUser,
+      failedAttempts: 5,
+      lockedUntil: new Date(Date.now() - 60000),
+    });
+
+    const response = await POST(request());
+
+    expect(response.status).toBe(200);
+    expect(h.updateUser).toHaveBeenCalledWith({
+      where: { id: activeUser.id },
+      data: { failedAttempts: 0, lockedUntil: null },
+    });
+  });
+
   it('does not report a durable session when refresh-token creation failed', async () => {
     h.createRefresh.mockRejectedValue(new Error('database unavailable'));
 

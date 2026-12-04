@@ -16,6 +16,19 @@ interface FoundAccount {
   cards: { number: string; holder: string }[];
 }
 
+interface TopupResult {
+  account: { balance: number };
+}
+
+interface CreateResult {
+  success: boolean;
+  userId: string;
+  isNew: boolean;
+  inviteUrl?: string;
+  account: { iban: string; balance: number; email?: string };
+  card?: { number: string; holder: string };
+}
+
 export default function ProvisionPage() {
   // Le raccourci « Nuovo Provisioning » de la barre laterale pointe vers
   // ?tab=create : sans cela il debarrait sur l'onglet « Cerca Conto » alors
@@ -34,13 +47,13 @@ export default function ProvisionPage() {
   const [selectedAccount, setSelectedAccount] = useState<FoundAccount | null>(null);
   const [topupAmount, setTopupAmount] = useState('');
   const [topupLoading, setTopupLoading] = useState(false);
-  const [topupResult, setTopupResult] = useState<any>(null);
+  const [topupResult, setTopupResult] = useState<TopupResult | null>(null);
   const [topupError, setTopupError] = useState<string | null>(null);
   const [topupConfirmOpen, setTopupConfirmOpen] = useState(false);
 
   const [formData, setFormData] = useState({ email: '', nome: '', cognome: '', amount: '', password: '' });
   const [showPassword, setShowPassword] = useState(false);
-  const [createResult, setCreateResult] = useState<any>(null);
+  const [createResult, setCreateResult] = useState<CreateResult | null>(null);
   const [createLoading, setCreateLoading] = useState(false);
   const [createError, setCreateError] = useState<string | null>(null);
   const [createConfirmOpen, setCreateConfirmOpen] = useState(false);
@@ -501,7 +514,7 @@ export default function ProvisionPage() {
                       <div className="mt-1 flex items-center gap-2">
                         <p className="font-mono text-sm font-bold text-primary">{createResult.card.number}</p>
                         <button
-                          onClick={() => copyToClipboard(createResult.card.number, 'card')}
+                          onClick={() => copyToClipboard(createResult.card!.number, 'card')}
                           className="p-2 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg border border-slate-200 hover:bg-slate-100 transition-colors"
                           aria-label="Copia numero carta"
                         >
@@ -522,7 +535,7 @@ export default function ProvisionPage() {
                         {createResult.inviteUrl}
                       </div>
                       <button
-                        onClick={() => copyToClipboard(createResult.inviteUrl, 'invite')}
+                        onClick={() => copyToClipboard(createResult.inviteUrl!, 'invite')}
                         className="p-2 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg border border-secondary/30 hover:bg-secondary/10 transition-colors"
                         aria-label="Copia link invito"
                       >

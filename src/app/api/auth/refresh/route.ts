@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { SignJWT, jwtVerify } from 'jose';
+import { SignJWT } from 'jose';
 import { prisma } from '@/lib/prisma';
 import { hashToken, newToken } from '@/lib/tokens';
 import { checkRateLimit, getClientIp, rateLimitedResponse } from '@/lib/rate-limit';

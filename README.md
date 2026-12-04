@@ -65,16 +65,20 @@ npm run dev           # Sviluppo locale
 npm run build         # Build di produzione
 npm run start         # Avvia server di produzione
 npm run lint          # ESLint
-npm run test          # Vitest (54 test)
+npm run test          # Vitest (113 test)
 npm run db:seed       # Seed database con admin
 ```
 
 ## Autenticazione
 
-- Login via `/api/auth/login` (JWT custom con jose, 30 giorni)
-- Cookie `authjs.session-token` (httpOnly, secure, sameSite: lax)
-- Middleware verifica JWT su tutte le route proteggere
-- Rate limiting: 5 tentativi / 15 minuti per IP
+- Login via `/api/auth/login` con JWT firmato da `jose` (non NextAuth).
+- Access token: 15 minuti; refresh token ruotato: 7 giorni; durata assoluta della sessione: 30 giorni.
+- Cookie httpOnly, secure, sameSite: lax; rinnovo tramite `/api/auth/refresh`.
+- `src/proxy.ts` verifica il JWT sulle route protette; ogni API verifica anche ruolo e proprietà dei dati.
+- Rate limiting distribuito su PostgreSQL: 5 **fallimenti** / 15 minuti per email + IP. Il controllo iniziale non consuma tentativi; una connessione riuscita li azzera.
+- Una panne dello store risponde `503 SERVICE_UNAVAILABLE`, mai un falso `429` di troppi tentativi.
+- Reset password e sblocco admin azzerano sia il lockout dell'utente sia i bucket di login.
+- `GET /api/health` verifica la disponibilità del database senza dipendere dal rate limiter.
 
 ## Ruoli
 
@@ -87,7 +91,7 @@ npm run db:seed       # Seed database con admin
 
 - Content-Security-Policy, X-Frame-Options: DENY, HSTS
 - CSRF token HMAC-based
-- Rate limiting in-memory per route
+- Rate limiting condiviso PostgreSQL con lock di riga e distinzione tra quota e indisponibilità
 - Card number mascherati nelle API responses
 - hashedPassword escluso dalle risposte admin
 - Transazioni atomiche con `prisma.$transaction()`
@@ -99,14 +103,18 @@ npm run db:seed       # Seed database con admin
 ```bash
 npm run test          # Esegue tutti i test
 npx vitest run src/lib/csrf.test.ts    # Test singolo
+npm run build         # Build di produzione (su NTFS/Linux; Turbopack richiede junction su Windows)
 ```
 
-54 test coprono:
-- CSRF token (generazione, validazione, scadenza, firma)
-- Rate limiting (finestra scorrimento, reset, chiavi indipendenti)
-- API auth (verifica sessione, requireAuth, requireAdmin)
-- Email notifiche (invio, sanitizzazione HTML, skip senza credenziali)
-- ConfirmModal (render, accessibilità, Escape, backdrop, varianti, loading)
+113 test coprono:
+- CSRF token e retry client solo su errore CSRF esplicito
+- Rate limiting (quota reale, inspection senza consumo, panne 503, IP proxy)
+- Login, refresh admin e isolamento delle sessioni
+- Provisioning e conferma effettiva dell'invio email
+- Health check database sanitizzato
+- API auth, email notifiche, IBAN/PAN e ConfirmModal
+
+Per l'incidente Supabase del dicembre 2026 e la procedura di ripristino, vedere `docs/runbooks/auth-database-outage.md`.
 
 ## Deploy
 
