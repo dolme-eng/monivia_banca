@@ -179,13 +179,14 @@ export async function POST(req: NextRequest) {
       .setExpirationTime(ACCESS_TOKEN_TTL)
       .sign(secret);
 
-    let refreshTokenValue: string | null = null;
-    try {
-      refreshTokenValue = newToken(40);
-      const refreshExpiresAt = new Date();
-      refreshExpiresAt.setDate(refreshExpiresAt.getDate() + REFRESH_TOKEN_TTL_DAYS);
+    const refreshTokenValue = newToken(40);
+    const refreshExpiresAt = new Date();
+    refreshExpiresAt.setDate(refreshExpiresAt.getDate() + REFRESH_TOKEN_TTL_DAYS);
 
-      // Store only the hash — the raw value goes to the httpOnly cookie once
+    try {
+      // Store only the hash — the raw value goes to the httpOnly cookie once.
+      // This write is required: returning success without it creates a session
+      // that silently dies at the first access-token expiry.
       await prisma.refreshToken.create({
         data: {
           token: hashToken(refreshTokenValue),
@@ -193,9 +194,13 @@ export async function POST(req: NextRequest) {
           expiresAt: refreshExpiresAt,
         },
       });
-    } catch (err) {
+    } catch {
       console.error('[LOGIN] Refresh token creation failed');
-      refreshTokenValue = null;
+      return NextResponse.json({
+        success: false,
+        error: 'Servizio temporaneamente non disponibile. Riprova tra qualche istante.',
+        code: 'SERVICE_UNAVAILABLE',
+      }, { status: 503, headers: { 'Retry-After': '30' } });
     }
 
     const response = NextResponse.json({ success: true, role: user.role });
@@ -208,15 +213,13 @@ export async function POST(req: NextRequest) {
       maxAge: 60 * 15,
     });
 
-    if (refreshTokenValue) {
-      response.cookies.set('refresh-token', refreshTokenValue, {
-        httpOnly: true,
-        secure: true,
-        sameSite: 'lax',
-        path: '/',
-        maxAge: 60 * 60 * 24 * REFRESH_TOKEN_TTL_DAYS,
-      });
-    }
+    response.cookies.set('refresh-token', refreshTokenValue, {
+      httpOnly: true,
+      secure: true,
+      sameSite: 'lax',
+      path: '/',
+      maxAge: 60 * 60 * 24 * REFRESH_TOKEN_TTL_DAYS,
+    });
 
     return response;
   } catch (err) {

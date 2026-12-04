@@ -82,16 +82,18 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ success: false, error: 'Account bloccato' }, { status: 401 });
     }
 
-    // A deleted account yields `null`, which used to SKIP this guard entirely
-    // and mint a fresh session for an account that no longer exists. Absence
-    // must be treated exactly like a non-ACTIVE account.
-    const account = await prisma.account.findFirst({
-      where: { userId: user.id },
-      select: { status: true },
-    });
-    if (!account || account.status !== 'ACTIVE') {
-      await prisma.refreshToken.delete({ where: { id: dbToken.id } }).catch(() => {});
-      return NextResponse.json({ success: false, error: 'Conto non attivo' }, { status: 403 });
+    // Client sessions require an ACTIVE bank account. Admin users are created
+    // without one by prisma/seed.ts and must still be able to renew their admin
+    // session; applying the client rule to them logged every admin out after 15m.
+    if (user.role !== 'ADMIN') {
+      const account = await prisma.account.findFirst({
+        where: { userId: user.id },
+        select: { status: true },
+      });
+      if (!account || account.status !== 'ACTIVE') {
+        await prisma.refreshToken.delete({ where: { id: dbToken.id } }).catch(() => {});
+        return NextResponse.json({ success: false, error: 'Conto non attivo' }, { status: 403 });
+      }
     }
 
     const accessToken = await new SignJWT({
@@ -105,25 +107,11 @@ export async function POST(req: NextRequest) {
       .setExpirationTime(ACCESS_TOKEN_TTL)
       .sign(secret);
 
-    // The new token inherits the ORIGINAL session start instead of starting a
-    // fresh window. The absolute check above reads `createdAt`, and since
-    // rotation used to write a brand new row every time, `createdAt` was always
-    // "now" — so the 30-day limit was measured from the latest refresh and never
-    // actually elapsed. The session could be renewed forever, one 7-day token
-    // at a time. Anchoring to the oldest row in the chain restores the intended
-    // meaning: no matter how often you refresh, you log in again every 30 days.
-    const chainStart = await prisma.refreshToken.findFirst({
-      where: {
-        userId: user.id,
-        createdAt: { lte: dbToken.createdAt },
-        // `consumedAt` is a DateTime, so the cut-off must be a Date: comparing it
-        // to a number of milliseconds is a type error.
-        OR: [{ consumedAt: null }, { consumedAt: { gte: new Date(Date.now() - SESSION_HYGIENE_MS) } }],
-      },
-      orderBy: { createdAt: 'asc' },
-      select: { createdAt: true },
-    });
-    const sessionStartedAt = chainStart?.createdAt ?? dbToken.createdAt;
+    // Every rotated row is explicitly backdated to this same timestamp below,
+    // so the presented row already carries its own session's anchor. Searching
+    // the user's oldest row mixed independent devices and could shorten a new
+    // session because another, older session existed.
+    const sessionStartedAt = dbToken.createdAt;
 
     const remainingMs =
       sessionStartedAt.getTime() + REFRESH_ABSOLUTE_TTL_DAYS * 24 * 60 * 60 * 1000 - Date.now();
@@ -140,28 +128,28 @@ export async function POST(req: NextRequest) {
 
     const newRefreshToken = newToken(40);
 
-    // Atomic single-use claim: concurrent replays race here and exactly one wins.
-    // The loser gets count 0 -> plain 401 (mass revocation already happened above
-    // only when reuse was positively observed).
-    const claim = await prisma.refreshToken.updateMany({
-      where: { id: dbToken.id, consumedAt: null },
-      data: { consumedAt: new Date() },
+    // Claim and replacement commit together. If creating the replacement fails,
+    // the old token remains usable instead of logging the user out halfway.
+    const created = await prisma.$transaction(async (tx) => {
+      const claim = await tx.refreshToken.updateMany({
+        where: { id: dbToken.id, consumedAt: null },
+        data: { consumedAt: new Date() },
+      });
+      if (claim.count !== 1) return null;
+
+      return tx.refreshToken.create({
+        data: {
+          token: hashToken(newRefreshToken),
+          userId: user.id,
+          expiresAt,
+          // Backdated to this session's own start, preserving the absolute TTL.
+          createdAt: sessionStartedAt,
+        },
+      });
     });
-    if (claim.count !== 1) {
+    if (!created) {
       return NextResponse.json({ success: false, error: 'Token non valido' }, { status: 401 });
     }
-
-    const created = await prisma.refreshToken.create({
-      data: {
-        token: hashToken(newRefreshToken),
-        userId: user.id,
-        expiresAt,
-        // Explicitly backdated to the session start so the absolute check works
-        // on every row of the chain, not just on the row that happens to be
-        // presented. Without this, `createdAt` is "now" for each rotation.
-        createdAt: sessionStartedAt,
-      },
-    });
 
     // Hygiene, best-effort: drop long-consumed tokens and cap concurrent sessions
     try {
