@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { checkRateLimit, getClientIp, rateLimitedResponse } from '@/lib/rate-limit';
+import { checkRateLimit, clearLoginRateLimits, getClientIp, rateLimitedResponse } from '@/lib/rate-limit';
 import { requireAdmin } from '@/lib/api-auth';
 import { checkOrigin } from '@/lib/origin';
 import { validateCsrfToken } from '@/lib/csrf';
@@ -87,6 +87,7 @@ export async function PATCH(
         userId: true,
         iban: true,
         balance: true,
+        user: { select: { email: true } },
       },
     });
 
@@ -214,6 +215,7 @@ export async function PATCH(
         data: { failedAttempts: 0, lockedUntil: null },
         select: { id: true },
       });
+      await clearLoginRateLimits(account.user.email);
       await logAudit({
         actorId: auth.session.userId!,
         action: 'USER_UNLOCK_LOGIN',

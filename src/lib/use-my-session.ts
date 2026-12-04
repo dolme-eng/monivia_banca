@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { authFetch } from './auth-client';
 
 interface SessionUser {
   id: string;
@@ -23,7 +24,7 @@ export function useMySession(selectedAccountId?: string | null) {
     let cancelled = false;
     (async () => {
       try {
-        const res = await fetch('/api/user/account');
+        const res = await authFetch('/api/user/account');
         if (res.ok) {
           const data = await res.json();
           if (!cancelled && data.success) {

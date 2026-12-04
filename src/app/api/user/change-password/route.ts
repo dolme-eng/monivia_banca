@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
 import { requireAuth } from '@/lib/api-auth';
 import { validateCsrfToken } from '@/lib/csrf';
-import { checkRateLimit, getClientIp, rateLimitedResponse } from '@/lib/rate-limit';
+import { checkRateLimit, clearLoginRateLimits, getClientIp, rateLimitedResponse } from '@/lib/rate-limit';
 import { checkOrigin } from '@/lib/origin';
 
 const changePasswordSchema = z.object({
@@ -56,7 +56,7 @@ export async function POST(req: NextRequest) {
 
     const user = await prisma.user.findUnique({
       where: { id: auth.session.userId },
-      select: { id: true, hashedPassword: true },
+      select: { id: true, email: true, hashedPassword: true },
     });
 
     if (!user || !user.hashedPassword) {
@@ -72,12 +72,14 @@ export async function POST(req: NextRequest) {
     await prisma.$transaction([
       prisma.user.update({
         where: { id: user.id },
-        data: { hashedPassword: hashedNew },
+        data: { hashedPassword: hashedNew, failedAttempts: 0, lockedUntil: null },
       }),
       prisma.refreshToken.deleteMany({
         where: { userId: user.id },
       }),
     ]);
+
+    await clearLoginRateLimits(user.email);
 
     return NextResponse.json({ success: true, message: 'Password aggiornata con successo' });
   } catch (error) {

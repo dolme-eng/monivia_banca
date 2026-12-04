@@ -5,7 +5,7 @@ import { prisma } from '@/lib/prisma';
 import { requireAdmin } from '@/lib/api-auth';
 import { checkOrigin } from '@/lib/origin';
 import { validateCsrfToken } from '@/lib/csrf';
-import { checkRateLimit, getClientIp, rateLimitedResponse } from '@/lib/rate-limit';
+import { checkRateLimit, clearLoginRateLimits, getClientIp, rateLimitedResponse } from '@/lib/rate-limit';
 import { logAudit } from '@/lib/audit';
 
 // Same policy as the client-facing change-password flow
@@ -68,7 +68,7 @@ export async function PATCH(
 
     const account = await prisma.account.findUnique({
       where: { id },
-      select: { id: true, userId: true },
+      select: { id: true, userId: true, user: { select: { email: true } } },
     });
     if (!account) {
       return NextResponse.json({ success: false, error: 'Conto non trovato' }, { status: 404 });
@@ -86,6 +86,8 @@ export async function PATCH(
       prisma.refreshToken.deleteMany({ where: { userId: account.userId } }),
       prisma.passwordResetToken.deleteMany({ where: { userId: account.userId } }),
     ]);
+
+    await clearLoginRateLimits(account.user.email);
 
     await logAudit({
       actorId: auth.session.userId!,

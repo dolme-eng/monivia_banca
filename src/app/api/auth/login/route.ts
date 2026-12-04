@@ -5,8 +5,9 @@ import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
 import { randomBytes } from 'node:crypto';
 import { hashToken, newToken } from '@/lib/tokens';
-import { checkRateLimit, getClientIp, rateLimitedResponse } from '@/lib/rate-limit';
+import { checkRateLimit, clearRateLimit, getClientIp, getLoginRateLimitKey, rateLimitedResponse } from '@/lib/rate-limit';
 import { validateCsrfToken } from '@/lib/csrf';
+import { checkOrigin } from '@/lib/origin';
 
 const loginSchema = z.object({
   email: z.string().email('Email non valida').max(254).trim().toLowerCase(),
@@ -42,6 +43,14 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ success: false, error: 'Configurazione di sicurezza mancante' }, { status: 500 });
   }
   try {
+    if (!checkOrigin(req)) {
+      return NextResponse.json({ success: false, error: 'Accesso negato' }, { status: 403 });
+    }
+    const contentType = req.headers.get('content-type');
+    if (!contentType?.includes('application/json')) {
+      return NextResponse.json({ success: false, error: 'Content-Type non valido' }, { status: 415 });
+    }
+
     const csrfToken = req.headers.get('x-csrf-token');
     if (!validateCsrfToken(csrfToken)) {
       return NextResponse.json({ success: false, error: 'Token CSRF non valido' }, { status: 403 });
@@ -54,11 +63,14 @@ export async function POST(req: NextRequest) {
     }
     const { email, password } = parsed.data;
 
-    // Keyed by email + IP so X-Forwarded-For spoofing alone cannot bypass throttling
+    // Inspect first: a successful login must not spend a failed attempt. The
+    // hashed email key avoids storing account identifiers in the limiter table.
     const ip = getClientIp(req);
-    const rl = await checkRateLimit(`login:${email}:${ip}`, 5, 15 * 60 * 1000);
+    const loginKey = getLoginRateLimitKey(email, ip);
+    const rl = await checkRateLimit(loginKey, MAX_FAILED_ATTEMPTS, LOCKOUT_DURATION_MS, { consume: false });
     if (!rl.allowed) {
-      return rateLimitedResponse(rl, 'Troppi tentativi. Riprova tra 15 minuti.');
+      const minutes = Math.max(1, Math.ceil((rl.resetAt - Date.now()) / 60000));
+      return rateLimitedResponse(rl, `Troppi tentativi falliti. Riprova tra ${minutes} minuti.`);
     }
 
     const user = await prisma.user.findUnique({ where: { email } });
@@ -71,6 +83,8 @@ export async function POST(req: NextRequest) {
       } catch {
         /* ignore — timing mitigation only */
       }
+      // Unknown accounts consume the same failure quota as wrong passwords.
+      await checkRateLimit(loginKey, MAX_FAILED_ATTEMPTS, LOCKOUT_DURATION_MS);
       return NextResponse.json({ success: false, error: 'Credenziali non valide' }, { status: 401 });
     }
 
@@ -81,16 +95,22 @@ export async function POST(req: NextRequest) {
     const valid = await bcrypt.compare(password, user.hashedPassword);
 
     if (!valid) {
-      // Atomic increment: a plain read-modify-write loses updates under
-      // concurrency (N parallel wrong passwords all read the same value and
-      // write the same one, so the lockout would never trigger).
+      // Consume exactly one attempt AFTER authentication failed. The pre-flight
+      // above blocks the next request once five failures have been recorded.
+      await checkRateLimit(loginKey, MAX_FAILED_ATTEMPTS, LOCKOUT_DURATION_MS);
+
+      const reachedLimit = user.failedAttempts + 1 >= MAX_FAILED_ATTEMPTS;
       const bumped = await prisma.user.updateMany({
         where: { id: user.id, failedAttempts: { lt: MAX_FAILED_ATTEMPTS } },
-        data: { failedAttempts: { increment: 1 } },
+        data: {
+          failedAttempts: { increment: 1 },
+          // Set the account lock on the fifth failure. With failure-only rate
+          // limiting, waiting for a sixth request would let the pre-flight block
+          // it before this account-level lock could ever be written.
+          ...(reachedLimit ? { lockedUntil: new Date(Date.now() + LOCKOUT_DURATION_MS) } : {}),
+        },
       });
       if (bumped.count === 0) {
-        // Already at/over the threshold: re-arm the lock without ever writing a
-        // lower counter.
         await prisma.user.updateMany({
           where: { id: user.id },
           data: { lockedUntil: new Date(Date.now() + LOCKOUT_DURATION_MS) },
@@ -100,10 +120,14 @@ export async function POST(req: NextRequest) {
           error: 'Troppi tentativi falliti. Account bloccato per 15 minuti.',
         }, { status: 429 });
       }
+      if (reachedLimit) {
+        return NextResponse.json({
+          success: false,
+          error: 'Troppi tentativi falliti. Account bloccato per 15 minuti.',
+        }, { status: 429 });
+      }
 
-      // Constant response for every wrong-password case. A per-attempt counter
-      // in the message ("N tentativi rimasti") confirmed account existence to
-      // anyone probing addresses, defeating the constant-time compare above.
+      // No remaining-attempts counter: it would confirm account existence.
       return NextResponse.json({ success: false, error: 'Credenziali non valide' }, { status: 401 });
     }
 
@@ -115,6 +139,10 @@ export async function POST(req: NextRequest) {
         error: `Password corretta, ma l'account è bloccato per troppi tentativi falliti. Riprova tra ${remaining} minuti.`,
       }, { status: 429 });
     }
+
+    // Credentials are proven: this IP gets a clean failure bucket even when the
+    // account itself is pending/frozen and therefore cannot open a session.
+    await clearRateLimit(loginKey);
 
     if (user.failedAttempts > 0 || user.lockedUntil) {
       await prisma.user.update({

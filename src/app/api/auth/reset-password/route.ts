@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
 import { hashToken } from '@/lib/tokens';
 import { validateCsrfToken } from '@/lib/csrf';
-import { checkRateLimit, getClientIp, rateLimitedResponse } from '@/lib/rate-limit';
+import { checkRateLimit, clearLoginRateLimits, getClientIp, rateLimitedResponse } from '@/lib/rate-limit';
 
 const resetPasswordSchema = z.object({
   token: z.string().min(1).max(256).trim(),
@@ -40,7 +40,13 @@ export async function POST(req: NextRequest) {
 
     const resetToken = await prisma.passwordResetToken.findUnique({
       where: { token: hashToken(token) },
-      select: { id: true, userId: true, expiresAt: true, usedAt: true },
+      select: {
+        id: true,
+        userId: true,
+        expiresAt: true,
+        usedAt: true,
+        user: { select: { email: true } },
+      },
     });
 
     if (!resetToken) {
@@ -53,24 +59,29 @@ export async function POST(req: NextRequest) {
 
     const hashedPassword = await bcrypt.hash(password, 12);
 
-    // Atomic single-use claim: concurrent replays of the same token all fail except one
-    const claim = await prisma.passwordResetToken.updateMany({
-      where: { id: resetToken.id, usedAt: null, expiresAt: { gt: new Date() } },
-      data: { usedAt: new Date() },
+    // Claim, password update and session revocation commit together. Previously
+    // the token was consumed before the write: a transient failure forced the
+    // user to request a new email even though the password had not changed.
+    const claimed = await prisma.$transaction(async (tx) => {
+      const claim = await tx.passwordResetToken.updateMany({
+        where: { id: resetToken.id, usedAt: null, expiresAt: { gt: new Date() } },
+        data: { usedAt: new Date() },
+      });
+      if (claim.count !== 1) return false;
+      await tx.user.update({
+        where: { id: resetToken.userId },
+        data: { hashedPassword, failedAttempts: 0, lockedUntil: null },
+      });
+      await tx.refreshToken.deleteMany({ where: { userId: resetToken.userId } });
+      return true;
     });
-    if (claim.count !== 1) {
+    if (!claimed) {
       return NextResponse.json({ success: false, error: 'Link non valido o scaduto' }, { status: 400 });
     }
 
-    await prisma.$transaction([
-      prisma.user.update({
-        where: { id: resetToken.userId },
-        data: { hashedPassword, failedAttempts: 0, lockedUntil: null },
-      }),
-      prisma.refreshToken.deleteMany({
-        where: { userId: resetToken.userId },
-      }),
-    ]);
+    // Recovery must also clear the independent login throttle, otherwise the
+    // new password can still be rejected by failures recorded before the reset.
+    await clearLoginRateLimits(resetToken.user.email);
 
     return NextResponse.json({ success: true, message: 'Password aggiornata con successo. Ora puoi accedere.' });
   } catch (error) {
