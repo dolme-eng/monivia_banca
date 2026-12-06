@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { Mail, ArrowLeft, Loader2, CheckCircle2, AlertCircle } from 'lucide-react';
 import { csrfFetch } from '@/lib/csrf-client';
+import AuthShell from '@/components/AuthShell';
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState('');
@@ -36,11 +37,11 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <main className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
-      <div className="max-w-md w-full space-y-6">
+    <AuthShell>
+      <div className="w-full max-w-md space-y-6">
         {/* Header */}
         <div className="text-center">
-          <div className="flex items-center justify-center gap-2 mb-4">
+          <div className="flex items-center justify-center gap-2 mb-4 lg:hidden">
             <span className="text-2xl font-black tracking-tight text-primary">
               MO<span className="text-secondary-text">NIVIA</span>
             </span>
@@ -125,6 +126,6 @@ export default function ForgotPasswordPage() {
           </Link>
         )}
       </div>
-    </main>
+    </AuthShell>
   );
 }

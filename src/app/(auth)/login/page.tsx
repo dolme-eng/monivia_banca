@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { Mail, Lock, Eye, EyeOff, ArrowRight } from 'lucide-react';
 import { csrfFetch } from '@/lib/csrf-client';
+import AuthShell from '@/components/AuthShell';
 
 export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
@@ -45,12 +46,10 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen">
-      {/* ===== Login Form ===== */}
-      <main className="w-full flex flex-col justify-center px-6 md:px-10 xl:px-16 py-12 bg-white z-10 relative">
-        <div className="max-w-md w-full mx-auto">
-          {/* Branding */}
-          <div className="mb-8">
+    <AuthShell>
+      <div className="w-full max-w-md">
+          {/* Branding — visible uniquement sur mobile (le panneau latéral prend le relais sur desktop) */}
+          <div className="mb-8 text-center lg:hidden">
             <Link href="/" className="inline-block">
               <span className="text-2xl font-black tracking-tight text-primary">
                 MO<span className="text-secondary-text">NIVIA</span>
@@ -162,8 +161,7 @@ export default function LoginPage() {
               © 2026 Monivia S.r.l. — P.IVA 10984760583 — OAM n. A23741
             </p>
           </footer>
-        </div>
-      </main>
-    </div>
+      </div>
+    </AuthShell>
   );
 }

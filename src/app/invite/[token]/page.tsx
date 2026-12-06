@@ -14,6 +14,8 @@ import {
   Mail,
 } from 'lucide-react';
 
+import AuthShell from '@/components/AuthShell';
+
 interface InviteData {
   email: string;
   nome: string;
@@ -67,16 +69,16 @@ export default function InvitePage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
+      <AuthShell>
         <Loader2 size={32} className="animate-spin text-secondary-text" />
-      </div>
+      </AuthShell>
     );
   }
 
   if (error) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
-        <div className="max-w-md w-full bg-white rounded-2xl border border-slate-200 p-8 text-center" style={{ boxShadow: 'var(--shadow-card)' }}>
+      <AuthShell>
+        <div className="w-full max-w-md bg-white rounded-2xl border border-slate-200 p-8 text-center" style={{ boxShadow: 'var(--shadow-card)' }}>
           <div className="w-16 h-16 rounded-full bg-red-50 flex items-center justify-center mx-auto mb-4">
             <AlertTriangle size={32} className="text-red-600" />
           </div>
@@ -86,16 +88,16 @@ export default function InvitePage() {
             Vai al Login
           </Link>
         </div>
-      </div>
+      </AuthShell>
     );
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
-      <div className="max-w-md w-full space-y-6">
+    <AuthShell>
+      <div className="w-full max-w-md space-y-6">
         {/* Header */}
         <div className="text-center">
-          <div className="flex items-center justify-center gap-2 mb-4">
+          <div className="flex items-center justify-center gap-2 mb-4 lg:hidden">
             <span className="text-2xl font-black tracking-tight text-primary">
               MO<span className="text-secondary-text">NIVIA</span>
             </span>
@@ -165,6 +167,6 @@ export default function InvitePage() {
           Questo link scade tra 24 ore
         </div>
       </div>
-    </div>
+    </AuthShell>
   );
 }
