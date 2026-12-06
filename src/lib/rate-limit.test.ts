@@ -77,15 +77,29 @@ describe('Rate Limiting', () => {
   });
 
   it('DENIES on database error by default (fail-closed)', async () => {
-    mockTransaction.mockRejectedValueOnce(new Error('DB connection failed'));
+    mockTransaction
+      .mockRejectedValueOnce(new Error('DB connection failed'))
+      .mockRejectedValueOnce(new Error('DB connection failed'));
 
     const result = await checkRateLimit('key-6', 5, 60000);
     expect(result.allowed).toBe(false);
     expect(result.remaining).toBe(0);
   });
 
-  it('allows on database error only with explicit fail-open opt-in', async () => {
+  it('recovers when the store fails once then succeeds', async () => {
+    mockQueryRawUnsafe.mockResolvedValue([]);
+    mockExecuteRawUnsafe.mockResolvedValue(1);
     mockTransaction.mockRejectedValueOnce(new Error('DB connection failed'));
+
+    const result = await checkRateLimit('key-retry', 5, 60000);
+    expect(result.allowed).toBe(true);
+    expect(mockTransaction).toHaveBeenCalledTimes(2);
+  });
+
+  it('allows on database error only with explicit fail-open opt-in', async () => {
+    mockTransaction
+      .mockRejectedValueOnce(new Error('DB connection failed'))
+      .mockRejectedValueOnce(new Error('DB connection failed'));
 
     const result = await checkRateLimit('key-7', 5, 60000, { failClosed: false });
     expect(result.allowed).toBe(true);
@@ -99,7 +113,9 @@ describe('Rate Limiting', () => {
   });
 
   it('marks a store outage distinctly from a real rate limit', async () => {
-    mockTransaction.mockRejectedValueOnce(new Error('DB connection failed'));
+    mockTransaction
+      .mockRejectedValueOnce(new Error('DB connection failed'))
+      .mockRejectedValueOnce(new Error('DB connection failed'));
 
     const result = await checkRateLimit('key-outage', 5, 60000);
     expect(result.allowed).toBe(false);

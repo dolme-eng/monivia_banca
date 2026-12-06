@@ -27,6 +27,26 @@ export interface RateLimitOptions {
   consume?: boolean;
 }
 
+/**
+ * Supabase's pooler drops connections sporadically (cold starts, slot limits).
+ * One short retry absorbs transient failures so a hiccup doesn't lock a user
+ * out; persistent failures still fall through to the caller's fail-closed path.
+ */
+async function withStoreRetry<T>(fn: () => Promise<T>, attempts = 2): Promise<T> {
+  let lastError: unknown;
+  for (let attempt = 0; attempt < attempts; attempt += 1) {
+    try {
+      return await fn();
+    } catch (error) {
+      lastError = error;
+      if (attempt < attempts - 1) {
+        await new Promise((resolve) => setTimeout(resolve, 150 + Math.random() * 150));
+      }
+    }
+  }
+  throw lastError;
+}
+
 export async function checkRateLimit(
   key: string,
   maxRequests: number,
@@ -46,7 +66,7 @@ export async function checkRateLimit(
   };
 
   try {
-    const outcome: RateLimitResult = await (prisma as any).$transaction(async (tx: any) => {
+    const outcome: RateLimitResult = await withStoreRetry(() => (prisma as any).$transaction(async (tx: any) => {
       const rows: any[] = await tx.$queryRawUnsafe(
         `SELECT count, "resetAt" FROM "RateLimitEntry" WHERE key = $1 LIMIT 1 FOR UPDATE`,
         key
@@ -112,7 +132,7 @@ export async function checkRateLimit(
       }
 
       return { allowed: true, remaining: maxRequests - newCount, resetAt: entryResetMs };
-    });
+    }));
 
     // Probabilistic lazy cleanup (~1% of calls): no scheduler invokes the SQL
     // cleanup function, so expired rows are purged inline.
