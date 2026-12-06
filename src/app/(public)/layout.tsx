@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { ArrowRight } from 'lucide-react';
 
 export default function PublicLayout({
   children,
@@ -7,90 +8,41 @@ export default function PublicLayout({
 }) {
   return (
     <>
-      <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:z-[100] focus:p-4 focus:bg-white focus:text-primary focus:underline">
+      <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-white focus:px-5 focus:py-3 focus:font-bold focus:text-primary focus:shadow-xl">
         Vai al contenuto principale
       </a>
-      <header className="fixed left-0 top-0 z-50 w-full border-b border-slate-200/70 bg-white text-primary shadow-sm">
-        <div className="hidden border-b border-slate-100 text-[11px] font-black uppercase tracking-[0.18em] text-slate-600 md:block">
-          <div className="site-container flex h-9 items-center justify-between">
-            <div className="flex items-center gap-6">
-              <span className="flex items-center gap-1.5">Monivia S.r.l.</span>
-              <span className="flex items-center gap-1.5">Dashboard Sicuro</span>
-            </div>
-            <span className="hidden lg:block">Piattaforma bancaria sicura</span>
-          </div>
-        </div>
-        <div className="site-container flex h-[68px] items-center justify-between">
-          <Link
-            href="/"
-            className="relative z-50 flex items-center gap-2 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-secondary/50"
-          >
-            <span className="text-2xl font-black tracking-tight text-primary">
-              MO<span className="text-secondary-text">NIVIA</span>
-            </span>
-            <span className="relative -top-2.5 ml-0.5 text-[11px] font-black uppercase tracking-[0.25em] text-slate-600">
-              Banca
-            </span>
+      <header className="fixed left-0 top-0 z-50 w-full px-3 pt-3 sm:px-5 sm:pt-5">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between rounded-2xl border border-white/15 bg-primary-deep/70 px-4 text-white shadow-[0_18px_50px_-25px_rgba(0,0,0,0.8)] backdrop-blur-xl sm:px-6">
+          <Link href="/" aria-label="Monivia Banca — home" className="flex items-end gap-1.5 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-secondary">
+            <span className="font-display text-xl font-bold tracking-[-0.04em]">MO<span className="text-secondary">NIVIA</span></span>
+            <span className="mb-0.5 text-[9px] font-bold uppercase tracking-[0.3em] text-white/45">Banca</span>
           </Link>
-          <nav className="hidden items-center gap-1 md:flex">
-            <Link href="/" className="rounded-full px-4 py-2 text-sm font-black text-slate-600 hover:bg-slate-100 hover:text-primary transition-colors">
-              Home
-            </Link>
+          <nav aria-label="Navigazione principale" className="hidden items-center gap-7 text-[13px] font-semibold text-white/70 md:flex">
+            <a href="#funzionalita" className="transition-colors hover:text-white">Funzionalità</a>
+            <a href="#sicurezza" className="transition-colors hover:text-white">Sicurezza</a>
+            <a href="#come-funziona" className="transition-colors hover:text-white">Come funziona</a>
           </nav>
-          <div className="flex items-center gap-2 sm:gap-3">
-            <Link href="/login" className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-3 min-h-[44px] text-xs font-black uppercase tracking-widest text-white transition-all hover:-translate-y-0.5 hover:bg-slate-800">
-              Accedi
-            </Link>
-          </div>
+          <Link href="/login" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-4 text-xs font-bold uppercase tracking-[0.12em] text-primary transition-all hover:-translate-y-0.5 hover:bg-secondary sm:px-5">
+            Accedi <ArrowRight size={14} aria-hidden />
+          </Link>
         </div>
       </header>
-      <main id="main-content" className="min-h-screen pt-[68px] md:pt-[108px]">
-        {children}
-      </main>
-      <footer className="relative overflow-hidden bg-[#050d1a] text-slate-300">
-        <div className="site-container relative z-10">
-          <div className="border-t border-white/6 py-12 sm:py-16">
-            <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-3">
-              <div>
-                <div className="mb-5 flex items-baseline">
-                  <span className="text-2xl font-black tracking-tight text-white">
-                    MO<span className="text-secondary-text">NIVIA</span>
-                  </span>
-                  <span className="relative -top-2.5 ml-0.5 text-[11px] font-black uppercase tracking-[0.25em] text-white/60">
-                    Banca
-                  </span>
-                </div>
-                <p className="text-sm leading-relaxed text-slate-400">
-                  Piattaforma bancaria sicura per la gestione dei prestiti Monivia.
-                </p>
-              </div>
-              <div>
-                <h3 className="mb-5 text-[11px] font-black uppercase tracking-[0.2em] text-white">Navigazione</h3>
-                <ul className="space-y-1">
-                  <li><Link href="/" className="group flex items-center gap-2 text-sm text-slate-400 transition-colors hover:text-secondary py-2 px-1 rounded focus-visible:ring-2 focus-visible:ring-secondary/50 focus-visible:outline-none"><span className="h-px w-0 bg-secondary transition-all duration-300 group-hover:w-3" />Home</Link></li>
-                  <li><Link href="/login" className="group flex items-center gap-2 text-sm text-slate-400 transition-colors hover:text-secondary py-2 px-1 rounded focus-visible:ring-2 focus-visible:ring-secondary/50 focus-visible:outline-none"><span className="h-px w-0 bg-secondary transition-all duration-300 group-hover:w-3" />Accesso Riservato</Link></li>
-                </ul>
-              </div>
-              <div>
-                <h3 className="mb-5 text-[11px] font-black uppercase tracking-[0.2em] text-white">Contatto</h3>
-                <ul className="space-y-3">
-                  <li><span className="text-sm text-slate-400">contatto@monivia.it</span></li>
-                  <li><span className="text-sm text-slate-400">Via Savona, 15 — Milano</span></li>
-                </ul>
-              </div>
-            </div>
+      <main id="main-content">{children}</main>
+      <footer className="grain relative overflow-hidden bg-primary-deep text-white">
+        <div className="dot-grid-dark pointer-events-none absolute inset-0 opacity-35" aria-hidden />
+        <div className="site-container relative z-10 grid gap-12 py-14 md:grid-cols-[1.35fr_0.65fr_0.8fr] md:py-18">
+          <div>
+            <Link href="/" className="text-2xl font-bold tracking-[-0.04em] text-white">MO<span className="text-secondary">NIVIA</span><span className="ml-2 align-top text-[9px] uppercase tracking-[0.3em] text-white/40">Banca</span></Link>
+            <p className="mt-5 max-w-md text-sm leading-7 text-white/58">Una piattaforma chiara, sicura e sempre disponibile per monitorare il tuo capitale e gestire le operazioni quotidiane.</p>
+            <p className="mt-6 text-[10px] font-bold uppercase tracking-[0.22em] text-secondary">Monivia S.r.l. · OAM A23741</p>
           </div>
-          <div className="border-t border-white/6 pt-8 pb-8">
-            <div className="flex flex-col items-center justify-between gap-4 text-center sm:flex-row sm:text-left">
-              <p className="text-xs text-slate-400">
-                © 2026 Monivia S.r.l. — P.IVA / C.F. 10984760583 — OAM n. A23741
-              </p>
-              <p className="text-[11px] text-slate-400">
-                Sistemi di Gestione Bancaria Sicura
-              </p>
-            </div>
-          </div>
+          <nav aria-label="Link rapidi">
+            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/40">Esplora</p>
+            <ul className="mt-4 space-y-3 text-sm text-white/70"><li><a href="#funzionalita" className="transition-colors hover:text-white">Funzionalità</a></li><li><a href="#sicurezza" className="transition-colors hover:text-white">Sicurezza</a></li><li><a href="#come-funziona" className="transition-colors hover:text-white">Come funziona</a></li><li><Link href="/login" className="transition-colors hover:text-white">Area personale</Link></li></ul>
+          </nav>
+          <div><p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/40">Assistenza</p><ul className="mt-4 space-y-3 text-sm text-white/70"><li>contatto@monivia.it</li><li>Via Savona, 15 — Milano</li><li>Risposta in 48 ore lavorative</li></ul></div>
         </div>
+        <div className="relative z-10 border-t border-white/10"><div className="site-container flex flex-col gap-2 py-5 text-[10px] uppercase tracking-[0.15em] text-white/35 sm:flex-row sm:items-center sm:justify-between"><span>© 2026 Monivia S.r.l. · P.IVA 10984760583</span><span>Operazioni bancarie soggette ad approvazione</span></div></div>
       </footer>
     </>
   );

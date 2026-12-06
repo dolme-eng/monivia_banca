@@ -4,16 +4,18 @@ export default function HeroBackground() {
   return (
     <div className="absolute inset-0 overflow-hidden" aria-hidden="true">
       <Image
-        src="https://images.unsplash.com/photo-1587898002645-e87ac29a9468?w=1920&q=80&auto=format&fit=crop"
+        src="/assets/hero_architecture.webp"
         alt=""
         fill
         priority
-        className="object-cover object-center"
+        className="hero-image object-cover object-center opacity-55"
         sizes="100vw"
       />
-      <div className="absolute inset-0 bg-[#0a1628]/60" />
-      <div className="absolute inset-0 bg-gradient-to-r from-[#0a1628]/70 via-[#0a1628]/40 to-transparent" />
-      <div className="absolute inset-0 bg-gradient-to-t from-[#0a1628]/70 via-transparent to-[#0a1628]/20" />
+      <div className="absolute inset-0 bg-primary-deep/45" />
+      <div className="absolute inset-0 bg-linear-to-r from-primary-deep/95 via-primary/65 to-primary/10" />
+      <div className="absolute inset-0 bg-linear-to-t from-primary-deep via-transparent to-primary-deep/35" />
+      <div className="aurora aurora-cyan -left-24 top-1/4 h-[480px] w-[480px] opacity-60" />
+      <div className="aurora aurora-indigo bottom-0 right-1/4 h-[420px] w-[420px] opacity-45" />
     </div>
   );
 }

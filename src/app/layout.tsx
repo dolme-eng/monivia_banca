@@ -1,16 +1,33 @@
 import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
+import localFont from 'next/font/local';
 import './globals.css';
 
-const inter = Inter({
-  subsets: ['latin'],
+const inter = localFont({
+  src: '../assets/fonts/inter.woff2',
+  weight: '100 900',
   display: 'swap',
   variable: '--font-inter',
 });
 
+const sora = localFont({
+  src: '../assets/fonts/sora.woff2',
+  weight: '100 800',
+  display: 'swap',
+  variable: '--font-sora',
+});
+
+const instrumentSerif = localFont({
+  src: '../assets/fonts/instrument-serif-italic.woff2',
+  weight: '400',
+  style: 'italic',
+  display: 'swap',
+  variable: '--font-instrument',
+});
+
 export const metadata: Metadata = {
-  title: 'Monivia Banca | Gestione Finanziaria Sicura',
-  description: 'Gestione sicura dei fondi Monivia — conto, carte, pagamenti e trasferimenti sotto il tuo controllo.',
+  metadataBase: new URL('https://banca.monivia.it'),
+  title: 'Monivia Banca | Il tuo capitale, in movimento',
+  description: 'Conto, carte e pagamenti in un unico spazio sicuro. Monitora ogni operazione con chiarezza e gestisci il tuo capitale con Monivia Banca.',
   icons: {
     icon: [
       { url: '/favicon.ico', sizes: 'any' },
@@ -48,7 +65,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="it" className={inter.variable}>
+    <html lang="it" className={`${inter.variable} ${sora.variable} ${instrumentSerif.variable} scroll-smooth`}>
       <head>
         <meta name="msapplication-TileColor" content="#0a1628" />
         <meta name="theme-color" content="#0a1628" />

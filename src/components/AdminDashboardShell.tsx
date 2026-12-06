@@ -89,18 +89,18 @@ export default function AdminDashboardShell({ children }: { children: React.Reac
         Vai al contenuto principale
       </a>
       {/* ===== Sidebar (desktop) ===== */}
-      <aside aria-label="Navigazione amministrazione" className="hidden md:flex flex-col h-screen w-64 bg-primary p-4 gap-3 shadow-md fixed left-0 top-0 z-40">
+      <aside aria-label="Navigazione amministrazione" className="hidden md:flex flex-col h-screen w-64 border-r border-white/10 bg-primary-deep p-4 gap-3 shadow-md fixed left-0 top-0 z-40">
         <div className="mb-6 px-3">
           <Link href="/admin/dashboard" className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-lg bg-secondary flex items-center justify-center">
-              <span className="text-sm font-black text-primary">A</span>
+            <div className="w-9 h-9 rounded-xl bg-secondary flex items-center justify-center">
+              <span className="text-sm font-bold text-primary">A</span>
             </div>
             <div>
               <span className="flex items-center gap-1 leading-tight">
-                <span className="text-lg font-black tracking-tight text-white">
+                <span className="text-lg font-bold tracking-tight text-white">
                   MO<span className="text-secondary">NIVIA</span>
                 </span>
-                <span className="relative -top-2.5 text-[11px] font-black uppercase tracking-[0.25em] text-white/60">
+                <span className="relative -top-2.5 text-[11px] font-bold uppercase tracking-[0.25em] text-white/60">
                   Banca
                 </span>
               </span>
@@ -116,7 +116,7 @@ export default function AdminDashboardShell({ children }: { children: React.Reac
               <Link
                 key={href}
                 href={href}
-                className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-black transition-all ${
+                className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold transition-all ${
                   active
                     ? 'bg-secondary text-primary'
                     : 'text-white/60 hover:bg-white/10 hover:text-white'
@@ -125,12 +125,12 @@ export default function AdminDashboardShell({ children }: { children: React.Reac
                 <Icon size={18} />
                 {label}
                 {href === '/admin/approvals' && pendingCount > 0 && (
-                  <span className="ml-auto bg-amber-500 text-primary text-[11px] font-black px-1.5 py-0.5 rounded-full">
+                  <span className="ml-auto bg-amber-500 text-primary text-[11px] font-bold px-1.5 py-0.5 rounded-full">
                     {pendingCount}
                   </span>
                 )}
                 {href === '/admin/accounts' && pendingAccountsCount > 0 && (
-                  <span className="ml-auto bg-amber-500 text-primary text-[11px] font-black px-1.5 py-0.5 rounded-full">
+                  <span className="ml-auto bg-amber-500 text-primary text-[11px] font-bold px-1.5 py-0.5 rounded-full">
                     {pendingAccountsCount}
                   </span>
                 )}
@@ -141,7 +141,7 @@ export default function AdminDashboardShell({ children }: { children: React.Reac
 
         <Link
           href="/admin/provision?tab=create"
-          className="mt-auto w-full py-3 bg-secondary text-primary font-black rounded-xl flex items-center justify-center gap-2 text-sm hover:bg-cyan-300 transition-colors"
+          className="mt-auto w-full py-3 bg-secondary text-primary font-bold rounded-xl flex items-center justify-center gap-2 text-sm hover:bg-cyan-300 transition-colors"
         >
           <Plus size={16} />
           Nuovo Provisioning
@@ -149,7 +149,7 @@ export default function AdminDashboardShell({ children }: { children: React.Reac
 
         <button
           onClick={handleSignOut}
-          className="w-full py-2.5 text-white/60 hover:text-white text-xs font-black flex items-center justify-center gap-2 transition-colors"
+          className="w-full py-2.5 text-white/60 hover:text-white text-xs font-bold flex items-center justify-center gap-2 transition-colors"
         >
           <LogOut size={14} />
           Esci
@@ -160,17 +160,17 @@ export default function AdminDashboardShell({ children }: { children: React.Reac
       {mobileOpen && (
         <div className="fixed inset-0 z-50 md:hidden">
           <div className="absolute inset-0 bg-black/50" onClick={() => setMobileOpen(false)} />
-          <aside aria-label="Menu amministrazione" className="absolute left-0 top-0 bottom-0 w-64 bg-primary p-4 gap-3 flex flex-col shadow-xl">
+          <aside aria-label="Menu amministrazione" className="absolute left-0 top-0 bottom-0 w-64 border-r border-white/10 bg-primary-deep p-4 gap-3 flex flex-col shadow-xl">
             <div className="flex items-center justify-between mb-6 px-1">
               <span className="flex items-center gap-1">
-                <span className="text-xl font-black tracking-tight text-white">
+                <span className="font-display text-xl font-bold tracking-tight text-white">
                   MO<span className="text-secondary">NIVIA</span>
                 </span>
-                <span className="relative -top-2.5 text-[11px] font-black uppercase tracking-[0.25em] text-white/60">
+                <span className="relative -top-2.5 text-[11px] font-bold uppercase tracking-[0.25em] text-white/60">
                   Banca
                 </span>
               </span>
-              <button onClick={() => setMobileOpen(false)} className="p-2.5 min-w-[44px] min-h-[44px] flex items-center justify-center text-white/60 hover:text-white rounded-lg">
+              <button onClick={() => setMobileOpen(false)} className="p-2.5 min-w-[44px] min-h-[44px] flex items-center justify-center text-white/60 hover:text-white rounded-xl">
                 <X size={20} />
               </button>
             </div>
@@ -182,7 +182,7 @@ export default function AdminDashboardShell({ children }: { children: React.Reac
                     key={href}
                     href={href}
                     onClick={() => setMobileOpen(false)}
-                    className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-black transition-all ${
+                    className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold transition-all ${
                       active
                         ? 'bg-secondary text-primary'
                         : 'text-white/60 hover:bg-white/10 hover:text-white'
@@ -191,7 +191,7 @@ export default function AdminDashboardShell({ children }: { children: React.Reac
                     <Icon size={18} />
                     {label}
                     {href === '/admin/approvals' && pendingCount > 0 && (
-                      <span className="ml-auto bg-amber-500 text-primary text-[11px] font-black px-1.5 py-0.5 rounded-full">
+                      <span className="ml-auto bg-amber-500 text-primary text-[11px] font-bold px-1.5 py-0.5 rounded-full">
                         {pendingCount}
                       </span>
                     )}
@@ -201,7 +201,7 @@ export default function AdminDashboardShell({ children }: { children: React.Reac
             </nav>
             <button
               onClick={() => { setMobileOpen(false); handleSignOut(); }}
-              className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-black text-white/60 hover:bg-white/10 hover:text-white transition-all"
+              className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold text-white/60 hover:bg-white/10 hover:text-white transition-all"
             >
               <LogOut size={18} />
               Esci
@@ -216,7 +216,7 @@ export default function AdminDashboardShell({ children }: { children: React.Reac
         <header className="sticky top-0 z-30 bg-white border-b border-slate-200/70 h-16 flex items-center justify-between px-4 md:px-6">
           <div className="flex items-center gap-3">
             <button
-              className="md:hidden p-3 min-w-[44px] min-h-[44px] flex items-center justify-center text-slate-600 hover:text-primary rounded-lg"
+              className="md:hidden p-3 min-w-[44px] min-h-[44px] flex items-center justify-center text-slate-600 hover:text-primary rounded-xl"
               onClick={() => setMobileOpen(true)}
               aria-label="Apri menu"
               aria-expanded={mobileOpen}
@@ -228,12 +228,12 @@ export default function AdminDashboardShell({ children }: { children: React.Reac
             <Link href="/admin/approvals" className="relative p-3 min-w-[44px] min-h-[44px] flex items-center justify-center text-slate-300 hover:text-secondary transition-colors" aria-label="Notifiche">
               <Bell size={18} />
               {pendingCount > 0 && (
-                <span className="absolute top-1.5 right-1.5 h-4 w-4 bg-amber-500 rounded-full text-[11px] font-black text-primary flex items-center justify-center">
+                <span className="absolute top-1.5 right-1.5 h-4 w-4 bg-amber-500 rounded-full text-[11px] font-bold text-primary flex items-center justify-center">
                   {pendingCount > 9 ? '9+' : pendingCount}
                 </span>
               )}
             </Link>
-            <div className="w-9 h-9 rounded-full bg-secondary/10 flex items-center justify-center text-secondary-text text-xs font-black ml-1">
+            <div className="w-9 h-9 rounded-full bg-secondary/10 flex items-center justify-center text-secondary-text text-xs font-bold ml-1">
               {initials}
             </div>
           </div>
@@ -252,14 +252,14 @@ export default function AdminDashboardShell({ children }: { children: React.Reac
               <Link
                 key={href}
                 href={href}
-                className={`flex flex-col items-center gap-1 py-2 px-2 min-w-[48px] text-[11px] rounded-lg transition-colors ${
-                  active ? 'text-secondary-text font-black bg-secondary/10' : 'text-slate-600'
+                className={`flex flex-col items-center gap-1 py-2 px-2 min-w-[48px] text-[11px] rounded-xl transition-colors ${
+                  active ? 'text-secondary-text font-bold bg-secondary/10' : 'text-slate-600'
                 }`}
               >
                 <div className="relative">
                   <Icon size={20} />
                   {href === '/admin/approvals' && pendingCount > 0 && (
-                    <span className="absolute -top-1 -right-1 h-3.5 w-3.5 bg-amber-500 rounded-full text-[8px] font-black text-primary flex items-center justify-center">
+                    <span className="absolute -top-1 -right-1 h-3.5 w-3.5 bg-amber-500 rounded-full text-[8px] font-bold text-primary flex items-center justify-center">
                       {pendingCount}
                     </span>
                   )}

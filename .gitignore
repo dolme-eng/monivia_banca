@@ -49,3 +49,7 @@ coverage/
 
 # Rapports d'audit generes (reproductibles via scripts/audit/)
 audit/
+
+# playwright artifacts
+playwright-report/
+test-results/

@@ -11,6 +11,13 @@ Dashboard interno per la gestione dei conti, transazioni e approvazioni di Moniv
 - Tailwind CSS v4
 - Zod (validation)
 
+## Interface
+
+- Homepage éditoriale immersive avec aperçu de compte animé et parcours responsive.
+- Images WebP et polices Inter, Sora et Instrument Serif auto-hébergées dans le projet.
+- Animations d'apparition désactivées lorsque `prefers-reduced-motion` est actif.
+- Shells utilisateur et administrateur harmonisés avec le nouveau design system.
+
 ## Struttura
 
 ```

@@ -1,264 +1,66 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useRef } from 'react';
-import {
-  ArrowRight,
-  CreditCard,
-  ShieldCheck,
-  Wallet,
-  Clock,
-  CheckCircle2,
-  Lock,
-  Banknote,
-  Shield,
-} from 'lucide-react';
+import { ArrowRight, ArrowUpRight, BadgeCheck, Banknote, Bell, CheckCircle2, Clock, CreditCard, Headphones, Lock, Send, ShieldCheck, Smartphone, Wallet, Zap } from 'lucide-react';
 import HeroBackground from '@/components/HeroBackground';
 import DashboardDemo from '@/components/DashboardDemo';
 
-function FadeIn({ children, className = '', delay = 0, style }: { children: React.ReactNode; className?: string; delay?: number; style?: React.CSSProperties }) {
+function FadeIn({ children, className = '', delay = 0 }: { children: React.ReactNode; className?: string; delay?: number }) {
   const ref = useRef<HTMLDivElement>(null);
-
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setTimeout(() => {
-            el.classList.add('opacity-100', 'translate-y-0');
-            el.classList.remove('opacity-0', 'translate-y-8');
-          }, delay);
-          observer.unobserve(el);
-        }
-      },
-      { threshold: 0.1 }
-    );
-
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) { el.classList.add('opacity-100', 'translate-y-0'); el.classList.remove('opacity-0', 'translate-y-8'); observer.unobserve(el); }
+    }, { threshold: 0.12 });
     observer.observe(el);
     return () => observer.disconnect();
-  }, [delay]);
-
-  return (
-    <div ref={ref} className={`opacity-0 translate-y-8 transition-all duration-700 ease-out ${className}`} style={style}>
-      {children}
-    </div>
-  );
+  }, []);
+  return <div ref={ref} className={`opacity-0 translate-y-8 transition-all duration-700 ease-out ${className}`} style={{ transitionDelay: `${delay}ms` }}>{children}</div>;
 }
 
 export default function Home() {
   return (
     <>
-      {/* ===== HERO ===== */}
-      <section className="relative overflow-hidden py-20 sm:py-28 lg:py-40">
+      <section className="grain relative flex min-h-svh items-center overflow-hidden bg-primary-deep pb-20 pt-32 text-white lg:min-h-[880px] lg:pb-24 lg:pt-36">
         <HeroBackground />
-        <div className="site-container relative z-10 grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
-          {/* Left copy */}
-          <div className="flex flex-col gap-8">
-            <FadeIn>
-              <div className="badge-dark inline-flex w-fit">
-                <span className="inline-flex h-2 w-2 rounded-full bg-secondary" aria-hidden />
-                Soluzione certificata OAM
-              </div>
-            </FadeIn>
-
-            <FadeIn delay={100}>
-              <h1 className="text-display font-black tracking-tight text-white leading-[0.95]">
-                La banca che{' '}
-                <span className="text-gradient-cyan">libera la tua crescita.</span>
-              </h1>
-            </FadeIn>
-
-            <FadeIn delay={200}>
-              <p className="text-hero-lead max-w-xl text-white/60">
-                Gestisci le tue finanze, le tue carte e i tuoi pagamenti con una piattaforma sicura
-                pensata per chi vuole semplicità e trasparenza.
-              </p>
-            </FadeIn>
-
-            <FadeIn delay={300}>
-              <div className="flex flex-wrap gap-4 mt-2">
-                <Link href="/login" className="btn-cyan px-8 py-4 text-sm">
-                  Accedi alla tua area
-                  <ArrowRight size={16} />
-                </Link>
-              </div>
-            </FadeIn>
+        <div className="site-container relative z-10 grid items-center gap-14 lg:grid-cols-[0.94fr_1.06fr] lg:gap-20">
+          <div className="max-w-2xl">
+            <div className="hero-enter badge-dark w-fit"><span className="h-2 w-2 rounded-full bg-secondary" aria-hidden />La tua banca. La tua libertà.</div>
+            <h1 className="hero-enter text-display text-balance font-bold leading-[0.98] text-white">Il tuo capitale.<br /><span className="font-serif-accent text-gradient-pan">In movimento.</span></h1>
+            <p className="hero-enter mt-7 max-w-lg text-hero-lead text-white/72">Conto, carte e pagamenti in un unico spazio. Monitora ogni operazione con la chiarezza che meriti e la sicurezza che ti aspetti.</p>
+            <div className="hero-enter mt-9 flex flex-wrap items-center gap-3"><Link href="/login" className="btn-cyan px-8 py-4">Accedi alla tua area <ArrowRight size={16} /></Link><a href="#funzionalita" className="btn-ghost-white px-8 py-4">Scopri la piattaforma</a></div>
+            <div className="hero-enter mt-10 flex flex-wrap gap-x-7 gap-y-3 text-xs font-semibold text-white/55"><span className="flex items-center gap-2"><ShieldCheck size={15} className="text-secondary" />Protezione avanzata</span><span className="flex items-center gap-2"><BadgeCheck size={15} className="text-secondary" />Intermediario OAM</span><span className="flex items-center gap-2"><Lock size={15} className="text-secondary" />Dati crittografati</span></div>
           </div>
-
-          {/* Right — animated dashboard preview */}
-          <FadeIn delay={200} className="relative mt-12 lg:mt-0">
+          <div className="hero-enter-delay relative lg:translate-y-6">
+            <div className="absolute -inset-8 rounded-[48px] bg-secondary/10 blur-3xl" aria-hidden />
             <DashboardDemo />
-          </FadeIn>
-        </div>
-      </section>
-
-      {/* ===== FEATURES — BENTO GRID ===== */}
-      <section className="section-pad bg-slate-50/50" id="features">
-        <div className="site-container">
-          <FadeIn className="text-center mb-16">
-            <div className="badge inline-flex mb-4">
-              <Wallet size={12} />
-              Funzionalità
-            </div>
-            <h2 className="section-heading">Tutto ciò di cui hai bisogno.</h2>
-            <p className="section-copy mt-5 max-w-xl mx-auto">
-              Una suite completa di strumenti finanziari per gestire i tuoi fondi senza attrito.
-            </p>
-          </FadeIn>
-
-          <div className="grid grid-cols-12 gap-6">
-            {/* Feature 1 — Conto & Carta (large) */}
-            <FadeIn className="col-span-12 md:col-span-8 rounded-2xl border border-slate-200/80 bg-white p-8 flex flex-col md:flex-row items-center gap-8" style={{ boxShadow: 'var(--shadow-card)' }}>
-              <div className="flex-1">
-                <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-xl bg-secondary/10 text-secondary-text-text">
-                  <CreditCard size={28} />
-                </div>
-                <h3 className="text-xl font-black text-primary sm:text-2xl mb-3">Conto & Carta Monivia</h3>
-                <p className="text-sm leading-relaxed text-slate-600">
-                  Ricevi il tuo prestito direttamente sul conto. Gestisci la tua carta virtuale e fisica,
-                  imposta i limiti e controlla ogni transazione in tempo reale.
-                </p>
-              </div>
-              {/* Mockup card */}
-              <div className="w-full md:w-64 h-48 bg-primary rounded-xl p-5 flex flex-col justify-between text-white shadow-xl relative overflow-hidden shrink-0">
-                <div className="absolute top-0 right-0 w-32 h-32 bg-secondary/20 rounded-full blur-2xl" aria-hidden />
-                <div className="flex justify-between items-start relative z-10">
-                  <span className="text-lg font-black tracking-tight">MONIVIA</span>
-                  <div className="w-8 h-6 bg-secondary/30 rounded" aria-hidden />
-                </div>
-                <div className="relative z-10 mt-auto">
-                  <p className="text-[11px] opacity-50 uppercase tracking-widest">Carta Prepagata</p>
-                  <p className="font-mono text-sm tracking-[0.2em] mt-1">•••• •••• •••• ••••</p>
-                </div>
-              </div>
-            </FadeIn>
-
-            {/* Feature 2 — Sicurezza (dark) */}
-            <FadeIn delay={100} className="col-span-12 md:col-span-4 bg-primary p-8 rounded-2xl text-white">
-              <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-xl bg-secondary/10 text-secondary-text-text">
-                <ShieldCheck size={28} />
-              </div>
-              <h3 className="text-xl font-black sm:text-2xl mb-3">Sicurezza Bancaria</h3>
-              <p className="text-sm leading-relaxed opacity-70 mb-5">
-                2FA, crittografia e protezione avanzata per custodire ogni centesimo.
-              </p>
-              <div className="flex items-center gap-2 bg-primary/50 p-3 rounded-lg border border-white/10">
-                <Shield size={16} className="text-emerald-400" />
-                <span className="text-[11px] font-black uppercase tracking-widest">Sistema attivo 24/7</span>
-              </div>
-            </FadeIn>
-
-            {/* Feature 3 — Prelievi & Trasferimenti */}
-            <FadeIn delay={150} className="col-span-12 md:col-span-6 rounded-2xl border border-slate-200/80 bg-white p-8" style={{ boxShadow: 'var(--shadow-card)' }}>
-              <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-xl bg-secondary/10 text-secondary-text-text">
-                <Banknote size={28} />
-              </div>
-              <h3 className="text-xl font-black text-primary sm:text-2xl mb-3">Prelievi & Trasferimenti</h3>
-              <p className="text-sm leading-relaxed text-slate-600">
-                Preleva o trasferisci i tuoi fondi in qualsiasi momento. Ogni operazione viene
-                confermata dall&apos;amministrazione per la tua sicurezza.
-              </p>
-            </FadeIn>
-
-            {/* Feature 4 — Controllo Amministrativo */}
-            <FadeIn delay={200} className="col-span-12 md:col-span-6 rounded-2xl border border-slate-200/80 bg-white p-8 overflow-hidden" style={{ boxShadow: 'var(--shadow-card)' }}>
-              <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-xl bg-secondary/10 text-secondary-text-text">
-                <Clock size={28} />
-              </div>
-              <h3 className="text-xl font-black text-primary sm:text-2xl mb-3">Controllo Amministrativo</h3>
-              <p className="text-sm leading-relaxed text-slate-600">
-                Ogni prelievo e trasferimento passa dal team amministrativo.
-                Visualizza lo stato in tempo reale direttamente dalla tua dashboard.
-              </p>
-            </FadeIn>
+            <div className="animate-float absolute -left-8 -top-8 hidden rounded-2xl border border-white/20 bg-primary-deep/80 p-4 shadow-2xl backdrop-blur-xl xl:block"><div className="flex items-center gap-3"><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-400/15 text-emerald-400"><CheckCircle2 size={18} /></span><div><p className="text-[10px] font-bold uppercase tracking-widest text-white/45">Operazione completata</p><p className="mt-0.5 text-sm font-bold text-white">Accredito ricevuto</p></div></div></div>
+            <div className="animate-float-slow absolute -bottom-7 -right-6 hidden rounded-2xl border border-white/20 bg-primary-deep/80 p-4 shadow-2xl backdrop-blur-xl xl:block"><p className="text-[10px] font-bold uppercase tracking-widest text-white/45">Controllo totale</p><p className="mt-1 font-display text-xl font-bold text-white">Sempre con te.</p></div>
           </div>
         </div>
+        <div className="absolute bottom-6 left-1/2 z-10 hidden -translate-x-1/2 md:block" aria-hidden><span className="flex h-9 w-6 items-start justify-center rounded-full border border-white/25 p-1.5"><span className="animate-scroll-wheel h-1.5 w-1 rounded-full bg-secondary" /></span></div>
       </section>
 
-      {/* ===== HOW IT WORKS ===== */}
-      <section className="section-pad bg-white" id="how">
-        <div className="site-container">
-          <FadeIn className="text-center mb-16">
-            <div className="badge inline-flex mb-4">
-              <Clock size={12} />
-              Come funziona
-            </div>
-            <h2 className="section-heading">Tre passi verso il tuo prestito.</h2>
-            <p className="section-copy mt-5 max-w-xl mx-auto">
-              Dalla richiesta all&apos;accredito: un processo semplice, trasparente e sicuro.
-            </p>
-          </FadeIn>
+      <section className="border-b border-slate-100 bg-white py-7"><div className="site-container grid grid-cols-2 gap-5 md:grid-cols-4">{[['Controllo in tempo reale','Ogni movimento, sempre visibile'],['Sicurezza by design','Protezione a ogni accesso'],['Operazioni verificate','Il tuo capitale, sotto controllo'],['Supporto dedicato','Un team al tuo fianco']].map(([title,text]) => <div key={title} className="flex items-center gap-3"><span className="h-2 w-2 shrink-0 rounded-full bg-secondary" /><div><p className="text-xs font-bold text-primary">{title}</p><p className="mt-0.5 text-[11px] text-slate-500">{text}</p></div></div>)}</div></section>
 
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
-            <FadeIn delay={0}>
-              <div className="surface-card p-8 text-center h-full">
-                <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-secondary/10 text-secondary-text-text">
-                  <span className="text-2xl font-black">1</span>
-                </div>
-                <h3 className="text-lg font-black text-primary mb-3">Richiedi su Monivia</h3>
-                <p className="text-sm text-slate-600 leading-relaxed">
-                  Compila il modulo di richiesta prestito sul sito Monivia.
-                  Il nostro team valuterà la tua richiesta.
-                </p>
-              </div>
-            </FadeIn>
-
-            <FadeIn delay={150}>
-              <div className="surface-card p-8 text-center h-full">
-                <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-secondary/10 text-secondary-text-text">
-                  <span className="text-2xl font-black">2</span>
-                </div>
-                <h3 className="text-lg font-black text-primary mb-3">Ricevi le credenziali</h3>
-                <p className="text-sm text-slate-600 leading-relaxed">
-                  Una volta approvato, riceverai email e WhatsApp con i tuoi
-                  dati di accesso alla piattaforma bancaria.
-                </p>
-              </div>
-            </FadeIn>
-
-            <FadeIn delay={300}>
-              <div className="surface-card p-8 text-center h-full">
-                <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-secondary/10 text-secondary-text-text">
-                  <span className="text-2xl font-black">3</span>
-                </div>
-                <h3 className="text-lg font-black text-primary mb-3">Gestisci i tuoi fondi</h3>
-                <p className="text-sm text-slate-600 leading-relaxed">
-                  Accedi alla dashboard, visualizza il saldo e preleva quando vuoi.
-                  Ogni operazione viene confermata dal nostro team.
-                </p>
-              </div>
-            </FadeIn>
-          </div>
+      <section id="funzionalita" className="section-pad bg-paper"><div className="site-container">
+        <FadeIn className="mb-14 grid gap-6 lg:grid-cols-[1fr_0.65fr] lg:items-end"><div><div className="badge mb-5"><Zap size={13} />La piattaforma</div><h2 className="section-heading text-balance">Tutto ciò che serve.<br /><span className="font-serif-accent text-gradient">Nient&apos;altro.</span></h2></div><p className="section-copy max-w-md lg:justify-self-end">Strumenti essenziali, progettati con cura per darti una visione completa delle tue finanze senza complessità inutili.</p></FadeIn>
+        <div className="grid gap-5 lg:grid-cols-12">
+          <FadeIn className="card-lift overflow-hidden rounded-[28px] bg-white shadow-[var(--shadow-card)] lg:col-span-7"><div className="p-7 sm:p-9"><div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-secondary/12 text-secondary-text"><Wallet size={24} /></div><h3 className="font-display text-2xl font-bold text-primary">Il tuo conto, sotto controllo.</h3><p className="mt-3 max-w-md text-sm leading-7 text-slate-500">Saldo sempre aggiornato, movimenti dettagliati e una panoramica immediata del tuo capitale disponibile.</p></div><div className="relative mx-7 mb-7 h-56 overflow-hidden rounded-2xl sm:mx-9 sm:mb-9 sm:h-64"><Image src="/assets/img_dashboard.webp" alt="Dashboard finanziaria Monivia Banca" fill sizes="(max-width:1024px) 100vw, 55vw" className="object-cover object-top" /><div className="absolute inset-0 bg-linear-to-t from-primary/35 to-transparent" /></div></FadeIn>
+          <FadeIn delay={100} className="grain relative overflow-hidden rounded-[28px] bg-primary p-7 text-white sm:p-9 lg:col-span-5"><div className="aurora aurora-cyan -right-20 -top-20 h-64 w-64 opacity-40" /><div className="relative z-10"><div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-secondary/15 text-secondary"><ShieldCheck size={24} /></div><h3 className="font-display text-2xl font-bold">Sicurezza senza compromessi.</h3><p className="mt-3 text-sm leading-7 text-white/65">Autenticazione a due fattori, crittografia e monitoraggio costante. La tua tranquillità è la nostra priorità.</p><div className="mt-7 space-y-3">{['Accesso protetto 2FA','Sessioni crittografate','Monitoraggio continuo'].map(item => <div key={item} className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-semibold"><CheckCircle2 size={16} className="text-secondary" />{item}</div>)}</div></div></FadeIn>
+          <FadeIn delay={150} className="card-lift overflow-hidden rounded-[28px] bg-white shadow-[var(--shadow-card)] lg:col-span-5"><div className="p-7 sm:p-9"><div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-accent/10 text-accent"><Send size={24} /></div><h3 className="font-display text-2xl font-bold text-primary">Muovi i tuoi fondi.</h3><p className="mt-3 text-sm leading-7 text-slate-500">Prelievi e trasferimenti con conferma amministrativa. Ogni operazione è tracciata e verificata.</p></div><div className="relative mx-7 mb-7 h-44 overflow-hidden rounded-2xl sm:mx-9 sm:mb-9"><Image src="/assets/img_payment.webp" alt="Gestione pagamenti digitali" fill sizes="(max-width:1024px) 100vw, 40vw" className="object-cover" /></div></FadeIn>
+          <FadeIn delay={200} className="grid gap-5 sm:grid-cols-3 lg:col-span-7 lg:grid-cols-3">{[[CreditCard,'Carte flessibili','Virtuali e fisiche, con limiti personalizzabili.'],[Smartphone,'Sempre con te','Un’esperienza fluida su ogni dispositivo.'],[Bell,'Notifiche smart','Aggiornamenti immediati su ogni movimento.']].map(([Icon,title,text]) => { const I = Icon as typeof CreditCard; return <div key={String(title)} className="card-lift rounded-[28px] border border-slate-200/70 bg-white p-6"><I size={24} className="text-secondary-text" /><h3 className="mt-5 font-display text-base font-bold text-primary">{String(title)}</h3><p className="mt-2 text-xs leading-6 text-slate-500">{String(text)}</p></div>; })}</FadeIn>
         </div>
-      </section>
+      </div></section>
 
-      {/* ===== FINAL CTA ===== */}
-      <section className="section-pad">
-        <div className="site-container">
-          <FadeIn>
-            <div className="bg-gradient-to-br from-primary to-[#1a2b45] rounded-[40px] p-8 sm:p-12 lg:p-16 text-center relative overflow-hidden">
-              <div className="relative z-10">
-                <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-white mb-6 tracking-tight">
-                  Pronto a gestire i tuoi fondi?
-                </h2>
-                <p className="text-base sm:text-lg text-white/60 mb-10 max-w-2xl mx-auto">
-                  Unisciti a migliaia di clienti che hanno già scelto la modernità e la sicurezza.
-                </p>
-                <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                  <Link href="/login" className="btn-cyan px-8 py-4 text-sm">
-                    Accedi alla tua area
-                    <ArrowRight size={16} />
-                  </Link>
-                </div>
-              </div>
-              {/* Decorative dots */}
-              <div className="absolute inset-0 opacity-[0.04] pointer-events-none" style={{ backgroundImage: 'radial-gradient(circle at 2px 2px, white 1px, transparent 0)', backgroundSize: '24px 24px' }} aria-hidden />
-            </div>
-          </FadeIn>
-        </div>
-      </section>
+      <section id="sicurezza" className="grain relative overflow-hidden bg-primary-deep py-20 text-white sm:py-28"><div className="aurora aurora-indigo -left-32 top-1/3 h-[420px] w-[420px] opacity-30" /><div className="site-container relative z-10 grid items-center gap-14 lg:grid-cols-2 lg:gap-20"><FadeIn className="relative"><div className="relative h-[380px] overflow-hidden rounded-[32px] sm:h-[460px]"><Image src="/assets/img_handshake.webp" alt="Consulenza e fiducia Monivia" fill sizes="(max-width:1024px) 100vw, 50vw" className="object-cover" /><div className="absolute inset-0 bg-linear-to-t from-primary-deep/85 via-primary/20 to-transparent" /><div className="absolute bottom-6 left-6 right-6 rounded-2xl border border-white/15 bg-primary-deep/75 p-5 backdrop-blur-xl"><div className="flex items-center gap-3"><Headphones size={22} className="text-secondary" /><div><p className="font-display text-lg font-bold">Un team al tuo fianco.</p><p className="mt-1 text-xs text-white/60">Supporto dedicato in ogni fase del percorso.</p></div></div></div></div></FadeIn><FadeIn delay={120}><div className="badge-dark mb-5"><Lock size={13} />Fiducia e trasparenza</div><h2 className="section-heading text-balance text-white">La tecnologia protegge.<br /><span className="font-serif-accent text-secondary">Le persone accompagnano.</span></h2><p className="mt-6 max-w-lg text-base leading-8 text-white/65">Dietro ogni operazione c&apos;è un sistema di verifica rigoroso e un team che conosce il tuo percorso. Perché la sicurezza non è solo tecnologia: è anche presenza.</p><div className="mt-8 grid gap-4 sm:grid-cols-2">{[['Verifica amministrativa','Ogni prelievo e trasferimento viene controllato prima dell’esecuzione.'],['Tracciabilità completa','Lo storico delle operazioni è sempre disponibile nella tua area.']].map(([title,text]) => <div key={title} className="rounded-2xl border border-white/10 bg-white/5 p-5"><CheckCircle2 size={18} className="text-secondary" /><h3 className="mt-3 font-display text-sm font-bold">{title}</h3><p className="mt-2 text-xs leading-6 text-white/55">{String(text)}</p></div>)}</div></FadeIn></div></section>
+
+      <section id="come-funziona" className="section-pad bg-white"><div className="site-container"><FadeIn className="mx-auto mb-14 max-w-2xl text-center"><div className="badge mb-5"><Clock size={13} />Come funziona</div><h2 className="section-heading text-balance">Tre passi.<br /><span className="font-serif-accent text-gradient">Un nuovo inizio.</span></h2></FadeIn><div className="grid gap-6 md:grid-cols-3">{[[Wallet,'01','Richiedi su Monivia','Compila il modulo di richiesta prestito. Il nostro team valuterà il tuo profilo con attenzione.'],[BadgeCheck,'02','Ricevi le credenziali','Dopo l’approvazione, riceverai via email i dati di accesso alla tua area personale.'],[Banknote,'03','Gestisci il tuo capitale','Accedi alla dashboard, monitora il saldo e richiedi prelievi quando vuoi.']].map(([Icon,num,title,text], i) => { const I = Icon as typeof Wallet; return <FadeIn key={String(num)} delay={i * 100} className="relative"><div className="card-lift h-full rounded-[28px] border border-slate-200/70 bg-surface p-7 sm:p-8"><span className="font-display text-5xl font-bold tracking-tighter text-secondary/30">{String(num)}</span><div className="mt-5 flex h-11 w-11 items-center justify-center rounded-2xl bg-primary text-secondary"><I size={20} /></div><h3 className="mt-5 font-display text-xl font-bold text-primary">{String(title)}</h3><p className="mt-3 text-sm leading-7 text-slate-500">{String(text)}</p></div>{i < 2 && <ArrowRight size={20} className="absolute -right-3 top-1/2 z-10 hidden -translate-y-1/2 text-secondary md:block" />}</FadeIn>; })}</div></div></section>
+
+      <section className="section-pad bg-paper"><div className="site-container"><FadeIn><div className="relative overflow-hidden rounded-[36px] bg-primary-deep p-9 text-center sm:p-14 lg:p-20"><Image src="/assets/img_office.webp" alt="" fill sizes="100vw" className="object-cover opacity-20" /><div className="absolute inset-0 bg-linear-to-r from-primary-deep/95 via-primary/85 to-primary-deep/90" /><div className="aurora aurora-cyan left-1/4 top-0 h-72 w-72 opacity-40" /><div className="relative z-10"><h2 className="section-heading text-balance text-white">Il tuo futuro finanziario<br /><span className="font-serif-accent text-secondary">inizia da qui.</span></h2><p className="mx-auto mt-5 max-w-lg text-base leading-8 text-white/65">Accedi alla tua area personale e scopri un modo più chiaro di gestire il tuo capitale.</p><Link href="/login" className="btn-cyan mt-8 px-9 py-4">Accedi alla tua area <ArrowUpRight size={16} /></Link></div></div></FadeIn></div></section>
     </>
   );
 }
