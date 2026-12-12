@@ -148,6 +148,15 @@ export async function POST(req: NextRequest) {
       message: 'La tua richiesta è stata inviata ed è in attesa di approvazione amministrativa.',
     });
   } catch (error: any) {
+    // `reference` is globally unique while the idempotency check is scoped to
+    // the account: a key already used by another account violates the unique
+    // constraint (P2002). That is a client-side problem, not a server crash.
+    if (error?.code === 'P2002') {
+      return NextResponse.json(
+        { success: false, error: 'Riferimento già utilizzato: scegli una nuova chiave di idempotenza.' },
+        { status: 400 }
+      );
+    }
     console.error('Transaction request error:', error);
     return NextResponse.json({ success: false, error: 'Errore durante l\'invio della richiesta' }, { status: 500 });
   }
