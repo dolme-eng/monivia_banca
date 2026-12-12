@@ -4,6 +4,11 @@ import path from "node:path";
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   serverExternalPackages: ['@prisma/client', '@prisma/adapter-pg'],
+  images: {
+    // Cap generated widths at 1920px: larger variants cost CPU/bandwidth for no visible gain.
+    deviceSizes: [640, 750, 828, 1080, 1200, 1920],
+    imageSizes: [16, 32, 48, 64, 96, 128, 256],
+  },
   turbopack: {
     root: path.resolve(__dirname),
   },
