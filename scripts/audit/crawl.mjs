@@ -10,8 +10,10 @@ const BASE = "https://banca.monivia.it";
 const OUT = "audit";
 mkdirSync(OUT, { recursive: true });
 
-const CLIENT = { email: "markmarco319@gmail.com", password: "[REDACTED]" };
-const ADMIN = { email: "admin@monivia.it", password: "[REDACTED]" };
+import { clientCreds, adminCreds } from "./_creds.mjs";
+
+const CLIENT = clientCreds();
+const ADMIN = adminCreds();
 
 const PUBLIC_PAGES = ["/", "/login", "/forgot-password"];
 const CLIENT_PAGES = [

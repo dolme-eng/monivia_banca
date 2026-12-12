@@ -1,8 +1,10 @@
 ﻿import { chromium } from "@playwright/test";
+import { clientCreds } from "./_creds.mjs";
+const _client = clientCreds();
 const b = await chromium.launch(); const c = await b.newContext(); const p = await c.newPage();
 await p.goto("https://banca.monivia.it/login", { waitUntil: "networkidle" });
-await p.locator("#email").fill("markmarco319@gmail.com");
-await p.locator("#password").fill("[REDACTED]");
+await p.locator("#email").fill(_client.email);
+await p.locator("#password").fill(_client.password);
 await p.getByRole("button", { name: /accedi/i }).click();
 await p.waitForURL(/dashboard/, { timeout: 30000 });
 await p.goto("https://banca.monivia.it/dashboard/cards", { waitUntil: "networkidle" });

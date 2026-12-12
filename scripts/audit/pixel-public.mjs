@@ -1,4 +1,5 @@
 import { chromium } from "@playwright/test";
+import { adminCreds } from "./_creds.mjs";
 
 const BASE = "https://banca.monivia.it";
 const browser = await chromium.launch();
@@ -48,8 +49,9 @@ await probe(`${BASE}/`, "Landing publique", [
 const ctx = await browser.newContext();
 const p2 = await ctx.newPage();
 await p2.goto(`${BASE}/login`, { waitUntil: "networkidle" });
-await p2.locator("#email").fill("admin@monivia.it");
-await p2.locator("#password").fill("[REDACTED]");
+const _admin = adminCreds();
+await p2.locator("#email").fill(_admin.email);
+await p2.locator("#password").fill(_admin.password);
 await p2.getByRole("button", { name: /accedi/i }).click();
 await p2.waitForURL(/admin/, { timeout: 30000 });
 await p2.waitForTimeout(2500);

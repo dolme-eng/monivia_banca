@@ -1,9 +1,14 @@
 ﻿import { test, expect } from '@playwright/test';
 
-const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'admin@monivia.it';
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD!;
-const CLIENT_EMAIL = process.env.CLIENT_EMAIL || 'markmarco319@gmail.com';
-const CLIENT_PASSWORD = process.env.CLIENT_PASSWORD!;
+const required = (name: string): string => {
+  const v = process.env[name];
+  if (!v) throw new Error(`${name} must be set in the environment to run this spec`);
+  return v;
+};
+const ADMIN_EMAIL = required('ADMIN_EMAIL');
+const ADMIN_PASSWORD = required('ADMIN_PASSWORD');
+const CLIENT_EMAIL = required('CLIENT_EMAIL');
+const CLIENT_PASSWORD = required('CLIENT_PASSWORD');
 
 /**
  * Cover for the approvals screen, the one place where the app moves real money.

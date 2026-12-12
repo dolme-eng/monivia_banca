@@ -1,7 +1,15 @@
 import { test, expect } from '@playwright/test';
 
-const CLIENT_EMAIL = process.env.CLIENT_EMAIL || 'markmarco319@gmail.com';
-const CLIENT_PASSWORD = process.env.CLIENT_PASSWORD!;
+const CLIENT_EMAIL = (() => {
+  const v = process.env.CLIENT_EMAIL;
+  if (!v) throw new Error('CLIENT_EMAIL must be set in the environment to run this spec');
+  return v;
+})();
+const CLIENT_PASSWORD = (() => {
+  const v = process.env.CLIENT_PASSWORD;
+  if (!v) throw new Error('CLIENT_PASSWORD must be set in the environment to run this spec');
+  return v;
+})();
 
 /**
  * Regression cover for two frontend bugs only a real browser can catch: no HTTP

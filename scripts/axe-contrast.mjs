@@ -9,8 +9,9 @@ import AxeBuilder from "@axe-core/playwright";
  * Read-only: logs in, visits every page in both roles, reports colour-contrast
  * violations with the measured ratio axe computes.
  */
-const CLIENT = { email: 'markmarco319@gmail.com', password: '[REDACTED]' };
-const ADMIN = { email: 'admin@monivia.it', password: '[REDACTED]' };
+import { clientCreds, adminCreds } from './audit/_creds.mjs';
+const CLIENT = clientCreds();
+const ADMIN = adminCreds();
 
 const browser = await chromium.launch();
 

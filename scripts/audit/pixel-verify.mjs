@@ -6,7 +6,9 @@ import { chromium } from "@playwright/test";
  * jusqu'a l/arriere-plan de la page. On echantillonne les vrais pixels.
  */
 const BASE = "https://banca.monivia.it";
-const CLIENT = { email: "markmarco319@gmail.com", password: "[REDACTED]" };
+import { clientCreds } from "./_creds.mjs";
+
+const CLIENT = clientCreds();
 const browser = await chromium.launch();
 const ctx = await browser.newContext();
 const page = await ctx.newPage();

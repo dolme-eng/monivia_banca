@@ -6,9 +6,10 @@ import { readFileSync, mkdirSync, writeFileSync } from "node:fs";
  * (401/403/400/404). Aucune operation reelle de creation, de modification
  * financiere ou de suppression.
  */
+import { clientCreds, adminCreds } from "./_creds.mjs";
 const BASE = "https://banca.monivia.it";
-const CLIENT = { email: "markmarco319@gmail.com", password: "[REDACTED]" };
-const ADMIN = { email: "admin@monivia.it", password: "[REDACTED]" };
+const CLIENT = clientCreds();
+const ADMIN = adminCreds();
 
 const inv = JSON.parse(readFileSync("audit/inventory.json", "utf8"));
 const endpoints = inv.routes

@@ -9,8 +9,9 @@ import { chromium } from "playwright";
  * darken the cyan logo on the dark sidebar too, where it already passes, so
  * every fix has to be driven by a measured failure.
  */
-const CLIENT = { email: 'markmarco319@gmail.com', password: '[REDACTED]' };
-const ADMIN = { email: 'admin@monivia.it', password: '[REDACTED]' };
+import { clientCreds, adminCreds } from './audit/_creds.mjs';
+const CLIENT = clientCreds();
+const ADMIN = adminCreds();
 
 const audit = () => {
   const lum = (r, g, b) => {

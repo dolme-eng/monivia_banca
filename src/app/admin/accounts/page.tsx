@@ -596,7 +596,7 @@ export default function AccountsPage() {
                     autoComplete="off"
                     spellCheck={false}
                     className="w-full px-4 py-3 rounded-lg border border-slate-200 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-secondary/50 focus:border-secondary"
-                    placeholder="Es. [REDACTED]"
+                    placeholder="Es. NuovaPassword!23"
                   />
                   <div className="flex flex-wrap gap-x-3 gap-y-1 mt-2">
                     {pwChecks.map((c) => (

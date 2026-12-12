@@ -1,4 +1,5 @@
 import { chromium } from "@playwright/test";
+import { clientCreds } from "./_creds.mjs";
 
 const b = await chromium.launch();
 const c = await b.newContext();
@@ -12,8 +13,9 @@ p.on("console", (m) => log.push(`CONSOLE[${m.type()}] ${m.text().slice(0, 200)}`
 p.on("pageerror", (e) => log.push(`PAGEERROR ${e.message.slice(0, 200)}`));
 
 await p.goto("https://bancia.monivia.it/login".replace("bancia", "banca"), { waitUntil: "networkidle" });
-await p.locator("#email").fill("markmarco319@gmail.com");
-await p.locator("#password").fill("[REDACTED]");
+const _client = clientCreds();
+await p.locator("#email").fill(_client.email);
+await p.locator("#password").fill(_client.password);
 await p.getByRole("button", { name: /accedi/i }).click();
 await p.waitForURL(/dashboard/, { timeout: 30000 });
 await p.waitForTimeout(5000);

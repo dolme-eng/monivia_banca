@@ -2,9 +2,11 @@ import { chromium } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { readFileSync, writeFileSync } from "node:fs";
 
+import { clientCreds, adminCreds } from "./_creds.mjs";
+
 const BASE = "https://banca.monivia.it";
-const CLIENT = { email: "markmarco319@gmail.com", password: "[REDACTED]" };
-const ADMIN = { email: "admin@monivia.it", password: "[REDACTED]" };
+const CLIENT = clientCreds();
+const ADMIN = adminCreds();
 
 const browser = await chromium.launch();
 

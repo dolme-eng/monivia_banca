@@ -7,9 +7,11 @@ import { writeFileSync } from "node:fs";
  * du rendu. Sert a separer les vrais echecs des faux positifs quand l'element
  * repose sur un fond en degrade (que axe ne sait pas resoudre).
  */
+import { clientCreds, adminCreds } from "./_creds.mjs";
+
 const BASE = "https://banca.monivia.it";
-const CLIENT = { email: "markmarco319@gmail.com", password: "[REDACTED]" };
-const ADMIN = { email: "admin@monivia.it", password: "[REDACTED]" };
+const CLIENT = clientCreds();
+const ADMIN = adminCreds();
 
 const browser = await chromium.launch();
 
