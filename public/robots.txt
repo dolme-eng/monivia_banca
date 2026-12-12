@@ -3,4 +3,4 @@ Disallow: /dashboard/
 Disallow: /admin/
 Disallow: /api/
 
-Sitemap: https://monivia-banca.vercel.app/sitemap.xml
+Sitemap: https://banca.monivia.it/sitemap.xml
