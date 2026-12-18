@@ -1,4 +1,4 @@
-Contact: mailto:security@monivia.it
+﻿Contact: mailto:contatto@monivia.it
 Expires: 2027-12-18T11:49:03.669Z
 Preferred-Languages: it, en
 Canonical: https://banca.monivia.it/.well-known/security.txt
