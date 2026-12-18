@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import localFont from 'next/font/local';
 import './globals.css';
+import { headers } from 'next/headers';
 
 const inter = localFont({
   src: '../assets/fonts/inter.woff2',
@@ -44,7 +45,7 @@ export const metadata: Metadata = {
   manifest: '/site.webmanifest',
   openGraph: {
     title: 'Monivia Banca',
-    description: 'Gestione sicura dei fondi Monivia — conto, carte, pagamenti e trasferimenti.',
+    description: 'Gestione sicura dei fondi Monivia â€” conto, carte, pagamenti e trasferimenti.',
     url: 'https://banca.monivia.it',
     siteName: 'Monivia Banca',
     images: [{ url: '/og-default.png', width: 1200, height: 630 }],
@@ -59,11 +60,13 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  // Force dynamic rendering so the per-request CSP nonce from the proxy is applied to Next.js scripts.
+  await headers();
   return (
     <html lang="it" className={`${inter.variable} ${sora.variable} ${instrumentSerif.variable} scroll-smooth`}>
       <head>
